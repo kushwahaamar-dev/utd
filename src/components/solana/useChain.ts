@@ -5,7 +5,7 @@ import { useConnection } from "@solana/wallet-adapter-react";
 import { useEffect, useState } from "react";
 import { PROGRAM_ID } from "@/lib/solana/config";
 import { configAddress, decodeConfigIssuer, type Credential } from "@/lib/solana/passport";
-import { credentialAt, credentialsOf } from "@/lib/solana/reads";
+import { credentialAt } from "@/lib/solana/reads";
 
 export type ChainRead<T> = { status: "idle" } | { status: "loading" } | { status: "error" } | { status: "ready"; data: T };
 
@@ -46,11 +46,6 @@ export function useConfigIssuer(): string | null {
     0,
   );
   return read.status === "ready" ? read.data : null;
-}
-
-export function useCredentialsOf(learner: string | null, retry = 0): ChainRead<Credential[]> {
-  const { connection } = useConnection();
-  return useRead(learner ? `learner:${learner}` : null, (programId) => credentialsOf(connection, programId, new PublicKey(learner as string)), retry);
 }
 
 export function useCredentialAt(address: string | null, retry = 0): ChainRead<Credential | null> {

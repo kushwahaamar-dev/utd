@@ -644,6 +644,9 @@ export function compileVerilog(source: string, profile: BoardProfile, overrides:
     return sigs.length - 1;
   };
 
+  const combReads = new Set<number>();
+  let activeReads: Set<number> | null = null;
+
   const elaborate = (m: ModuleAst, prefix: string, paramOverrides: Map<string, number>, depth: number): void => {
     if (depth > 16) throw new InterpError('compile', 'modules instantiate each other too deeply', m.p);
     const params = new Map<string, number>();
@@ -674,6 +677,7 @@ export function compileVerilog(source: string, profile: BoardProfile, overrides:
             return { ev: () => v, w: 32, cv: v };
           }
           const i = lookupSig(e.name, e.p);
+          if (activeReads) activeReads.add(i);
           return { ev: (s) => s[i], w: sigs[i].w };
         }
         case 'sel': {
@@ -824,12 +828,37 @@ export function compileVerilog(source: string, profile: BoardProfile, overrides:
         }
       }
       const full = mask(sig.w);
+      if (dyn === null) {
+        if (w === sig.w && lo === 0) {
+          return {
+            w,
+            write: (s, v, nb) => {
+              const nv = v & full;
+              if (nb) nba.push(i, nv, full);
+              else s[i] = nv;
+            },
+          };
+        }
+        const mk = mask(w) * 2 ** lo;
+        const invMk = ~mk;
+        const scale = 2 ** lo;
+        return {
+          w,
+          write: (s, v, nb) => {
+            const nv = m32((s[i] & invMk) | ((v * scale) & mk)) & full;
+            if (nb) nba.push(i, nv, mk);
+            else s[i] = nv;
+          },
+        };
+      }
+      const wm = mask(w);
       return {
         w,
         write: (s, v, nb) => {
-          const at = dyn ? dyn(s) : lo;
-          const mk = mask(w) * 2 ** at;
-          const nv = (w === sig.w && at === 0 ? v & full : m32((s[i] & ~mk) | ((v * 2 ** at) & mk))) & full;
+          const at = dyn(s);
+          const scale = 2 ** at;
+          const mk = wm * scale;
+          const nv = (w === sig.w && at === 0 ? v & full : m32((s[i] & ~mk) | ((v * scale) & mk))) & full;
           if (nb) nba.push(i, nv, mk);
           else s[i] = nv;
         },
@@ -865,6 +894,22 @@ export function compileVerilog(source: string, profile: BoardProfile, overrides:
           const e = compileExpr(st.e);
           const items = st.items.map((it) => ({ tests: it.tests?.map(compileExpr) ?? null, body: compileStmt(it.body) }));
           const def = items.find((x) => x.tests === null);
+          const allConst = items.every((it) => it.tests === null || it.tests.every((t) => t.cv !== undefined));
+          if (allConst) {
+            const table = new Map<number, Exec>();
+            for (const it of items) {
+              if (!it.tests) continue;
+              for (const t of it.tests) {
+                if (!table.has(t.cv!)) table.set(t.cv!, it.body);
+              }
+            }
+            const defBody = def?.body ?? null;
+            return (s) => {
+              const fn = table.get(e.ev(s));
+              if (fn) fn(s);
+              else if (defBody) defBody(s);
+            };
+          }
           return (s) => {
             const v = e.ev(s);
             for (const it of items) if (it.tests && it.tests.some((t) => t.ev(s) === v)) return it.body(s);
@@ -921,13 +966,17 @@ export function compileVerilog(source: string, profile: BoardProfile, overrides:
     }
     for (const port of m.ports) if (!m.decls.some((d) => d.name === port)) throw new InterpError('compile', `port '${port}' needs a direction: input or output`, m.p);
     for (const a of m.assigns) {
+      activeReads = combReads;
       const lhs = compileLhs(a.lhs, false);
       const rhs = compileExpr(a.rhs);
+      activeReads = null;
       combs.push((s) => lhs.write(s, rhs.ev(s), false));
     }
     for (const al of m.always) {
       if (al.sens === '*' || al.sens.every((x) => x.edge === null)) {
+        activeReads = combReads;
         const body = compileStmt(al.body);
+        activeReads = null;
         combs.push(body);
         continue;
       }
@@ -955,11 +1004,16 @@ export function compileVerilog(source: string, profile: BoardProfile, overrides:
         const decl = child.decls.find((d) => d.name === port)!;
         const ci = index.get(childPrefix + port)!;
         if (decl.kind === 'input') {
+          activeReads = combReads;
           const src = compileExpr(cn.e);
-          const w = sigs[ci].w;
-          combs.push((s) => (s[ci] = src.ev(s) & mask(w)));
+          activeReads = null;
+          const wMask = mask(sigs[ci].w);
+          combs.push((s) => (s[ci] = src.ev(s) & wMask));
         } else {
+          activeReads = combReads;
+          combReads.add(ci);
           const dst = compileLhs(cn.e, null);
+          activeReads = null;
           combs.push((s) => dst.write(s, s[ci], false));
         }
       });
@@ -988,32 +1042,43 @@ export function compileVerilog(source: string, profile: BoardProfile, overrides:
   }
 
   const s = new Float64Array(sigs.length);
+  const sLen = sigs.length;
+  const sigMasks = new Float64Array(sLen);
+  for (let i = 0; i < sLen; i++) sigMasks[i] = mask(sigs[i].w);
+  const snap = new Float64Array(sLen);
   for (const init of inits) init(s);
   const clockIdx = index.get(fpga.clockPort) ?? index.get('clk') ?? index.get('CLK100MHZ') ?? index.get('CLOCK_50');
   const activeLowInputs = new Set(fpga.ports.filter((p) => p.dir === 'in' && p.activeLow).map((p) => p.name));
   // Keys idle high on the DE10-Lite (pull-ups, pressed = 0).
   for (const name of activeLowInputs) {
     const i = index.get(name);
-    if (i !== undefined) s[i] = mask(sigs[i].w);
+    if (i !== undefined) s[i] = sigMasks[i];
   }
 
   const applyNba = () => {
-    for (let k = 0; k < nba.length; k += 3) {
+    const len = nba.length;
+    for (let k = 0; k < len; k += 3) {
       const i = nba[k];
       const mk = nba[k + 2];
-      s[i] = m32((s[i] & ~mk) | (nba[k + 1] & mk)) & mask(sigs[i].w);
+      s[i] = m32((s[i] & ~mk) | (nba[k + 1] & mk)) & sigMasks[i];
     }
     nba.length = 0;
   };
-  const settle = () => {
+  const combsLen = combs.length;
+  // Exact fixed-point settle without hashing or per-iteration allocations.
+  const settleFast = () => {
+    if (combsLen === 0) return;
     for (let iter = 0; iter < 64; iter++) {
+      for (let k = 0; k < sLen; k++) snap[k] = s[k];
+      for (let j = 0; j < combsLen; j++) combs[j](s);
+      if (nba.length > 0) applyNba();
       let changed = false;
-      for (const c of combs) {
-        const before = s.slice();
-        c(s);
-        if (!changed) for (let k = 0; k < s.length; k++) if (s[k] !== before[k]) { changed = true; break; }
+      for (let k = 0; k < sLen; k++) {
+        if (s[k] !== snap[k]) {
+          changed = true;
+          break;
+        }
       }
-      applyNba();
       if (!changed) return;
     }
     throw new InterpError('runtime', 'combinational loop: the logic never settles (a signal depends on itself without a clock)', null, 'put a register (always @(posedge clk)) in the loop');
@@ -1023,8 +1088,10 @@ export function compileVerilog(source: string, profile: BoardProfile, overrides:
   const edgeSigs = [...new Set(seqs.flatMap((sq) => sq.edges.map((e) => e.sig)))];
   const due: Exec[] = [];
   const fireEdges = () => {
-    for (const sq of seqs) {
-      for (const ed of sq.edges) {
+    for (let j = 0; j < seqs.length; j++) {
+      const sq = seqs[j];
+      for (let e = 0; e < sq.edges.length; e++) {
+        const ed = sq.edges[e];
         const before = prev[ed.sig] & 1;
         const now = s[ed.sig] & 1;
         if ((ed.edge === 'pos' && !before && now) || (ed.edge === 'neg' && before && !now)) {
@@ -1033,12 +1100,15 @@ export function compileVerilog(source: string, profile: BoardProfile, overrides:
         }
       }
     }
-    for (const i of edgeSigs) prev[i] = s[i];
-    if (!due.length) return false;
+    for (let j = 0; j < edgeSigs.length; j++) {
+      const i = edgeSigs[j];
+      prev[i] = s[i];
+    }
+    if (due.length === 0) return false;
     // Every triggered block reads the values from before the edge; <= results land together.
-    for (const run of due) run(s);
+    for (let j = 0; j < due.length; j++) due[j](s);
     due.length = 0;
-    applyNba();
+    if (nba.length > 0) applyNba();
     return true;
   };
   /** Settle the logic, then run the blocks whose clock edge arrived (clocks can be derived), until quiet. */
@@ -1049,19 +1119,17 @@ export function compileVerilog(source: string, profile: BoardProfile, overrides:
     }
     throw new InterpError('runtime', 'clock edges keep triggering each other (a ripple of more than 32 derived clocks)', null);
   };
-  // Faster settle: only rerun until stable, comparing a cheap checksum.
-  const settleFast = () => {
-    for (let iter = 0; iter < 64; iter++) {
-      let sum = 0;
-      for (let k = 0; k < s.length; k++) sum = (sum * 31 + s[k]) % 2147483647;
-      for (const c of combs) c(s);
-      applyNba();
-      let sum2 = 0;
-      for (let k = 0; k < s.length; k++) sum2 = (sum2 * 31 + s[k]) % 2147483647;
-      if (sum === sum2) return;
-    }
-    settle();
-  };
+  // Fast synchronous clock path when combinational logic does not read clk and nothing triggers on negedge clk.
+  const combReadsClock = clockIdx !== undefined && combReads.has(clockIdx);
+  const hasNegClock = clockIdx !== undefined && seqs.some((sq) => sq.edges.some((e) => e.sig === clockIdx && e.edge === 'neg'));
+  const simplePosClock =
+    clockIdx !== undefined &&
+    !combReadsClock &&
+    !hasNegClock &&
+    seqs.length > 0 &&
+    seqs.every((sq) => sq.edges.length === 1 && sq.edges[0].sig === clockIdx && sq.edges[0].edge === 'pos');
+  const seqRuns = seqs.map((sq) => sq.run);
+  const seqRunsLen = seqRuns.length;
   settleFast();
   for (const i of edgeSigs) prev[i] = s[i];
 
@@ -1131,15 +1199,31 @@ export function compileVerilog(source: string, profile: BoardProfile, overrides:
       // changed) the rest only lengthen the runs, so a pure-logic design costs the same at any board clock.
       const stepped = clockIdx === undefined ? Math.min(n, 1) : n;
       const idle = n - stepped;
+      const trackedLen = tracked.length;
+      const fastNoNeg = clockIdx !== undefined && !combReadsClock && !hasNegClock;
       for (let k = 0; k < stepped; k++) {
-        if (clockIdx !== undefined) {
+        if (simplePosClock) {
+          s[clockIdx!] = 1;
+          prev[clockIdx!] = 1;
+          for (let j = 0; j < seqRunsLen; j++) seqRuns[j](s);
+          if (nba.length > 0) applyNba();
+          settleFast();
+          s[clockIdx!] = 0;
+          prev[clockIdx!] = 0;
+        } else if (fastNoNeg) {
+          s[clockIdx!] = 1;
+          if (fireEdges()) propagate();
+          s[clockIdx!] = 0;
+          prev[clockIdx!] = 0;
+        } else if (clockIdx !== undefined) {
           s[clockIdx] = 1;
           propagate();
           s[clockIdx] = 0;
           propagate();
         }
         cycles++;
-        for (const p of tracked) {
+        for (let j = 0; j < trackedLen; j++) {
+          const p = tracked[j];
           if (s[p.i] !== p.last) {
             persist(p);
             edge(p, cycles);
