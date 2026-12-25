@@ -81,10 +81,3 @@ export function subscribeIdentity(listener: () => void): () => void {
     window.removeEventListener("storage", onStorage);
   };
 }
-
-/** A colour for someone who hasn't picked one, spread by name. */
-export function colorFor(seed: string): string {
-  let hash = 0;
-  for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return PEER_COLORS[hash % PEER_COLORS.length].hex;
-}

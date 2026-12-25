@@ -58,7 +58,6 @@ export type StoryRequest = {
 
 export type StoryResponse = { title: string; story: string; highlights: string[]; imagePrompt: string };
 
-export type ImageRequest = { prompt: string; style: "colorfigures" };
 /** A `data:image/...;base64,` URL. */
 export type ImageResponse = { image: string };
 

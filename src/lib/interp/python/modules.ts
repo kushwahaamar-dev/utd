@@ -103,18 +103,6 @@ export function installBuiltins(rt: PyRt): void {
   });
   b.set('min', minmax('min', '<'));
   b.set('max', minmax('max', '>'));
-  b.set('max', nat('max', (a, kw) => {
-    const items = a.length === 1 ? [...rt.iter(a[0])] : a;
-    if (!items.length) {
-      if (kw.default !== undefined) return kw.default;
-      throw pyErr('ValueError', 'max() arg is an empty sequence');
-    }
-    const key = kw.key;
-    const k = (v: PyValue) => (key ? rt.callSync(key, [v], {}, p()) : v);
-    let best = items[0];
-    for (const v of items.slice(1)) if (rt.compare('>', k(v), k(best), p())) best = v;
-    return best;
-  }));
   b.set('round', nat('round', ([x, nd]) => {
     if (isInt(x)) return toBig(x);
     const v = toNum(x);
@@ -404,10 +392,7 @@ export function installModules(rt: PyRt, onRos: (m: RosMessage) => void): void {
     installGpiozero(rt);
     installRos(rt, onRos);
     M.set('signal', () => mod('signal', { pause: natGen('pause', function* () { yield Infinity; return null; }) }));
-    const rpiGpio = () => {
-      if (prof.clockHz > 2e9) throw pyErr('ModuleNotFoundError', 'RPi.GPIO does not work on the Raspberry Pi 5 (its GPIO lives on the RP1 chip); use gpiozero');
-      return rt.importModule('RPi.GPIO', rt.line);
-    };
+    const rpiGpio = () => rt.importModule('RPi.GPIO', rt.line);
     M.set('RPi.GPIO', () => {
       if (prof.clockHz > 2e9) throw pyErr('ModuleNotFoundError', 'RPi.GPIO does not work on the Raspberry Pi 5 (its GPIO lives on the RP1 chip); use gpiozero');
       return makeRpiGpio(rt);
@@ -605,7 +590,7 @@ function installGpiozero(rt: PyRt): void {
         stopBlink(self.native.pin);
         const on = toNum(onT ?? kw.on_time ?? 1n) * 1e6;
         const off = toNum(offT ?? kw.off_time ?? 1n) * 1e6;
-        let left = n ?? kw.n;
+        const left = n ?? kw.n;
         let live = true;
         let count = left === undefined || left === null ? Infinity : Number(toBig(left));
         const step = (lit: boolean) => {
@@ -621,7 +606,6 @@ function installGpiozero(rt: PyRt): void {
         };
         step(true);
         blinkers.set(self.native.pin, () => (live = false));
-        left = null;
         return null;
       },
       close: (self) => { stopBlink(self.native.pin); used.delete(self.native.pin); return null; },
@@ -681,8 +665,6 @@ function installGpiozero(rt: PyRt): void {
       });
       return null;
     },
-    wait_for_press: () => null,
-    wait_for_release: () => null,
     close: (self) => { w.detachInterrupt(self.native.pin); used.delete(self.native.pin); return null; },
   }, {
     is_pressed: new PyProp((self) => (w.level(self.native.pin) === 0) === callbacks(self).pullUp),

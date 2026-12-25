@@ -35,7 +35,6 @@ export const ENGINES = [
   "google_maps",
   "google_events",
   "youtube",
-  "google_lens",
   "extract",
 ] as const;
 export type Engine = (typeof ENGINES)[number];
@@ -296,12 +295,7 @@ const serp = createSerpApi({ key: env.SERPAPI_KEY, budget: env.SERPAPI_MONTHLY_B
 export const offers = serp.offers;
 /** Makerspaces, electronics and hobby shops, flying fields near a point or a place. */
 export const nearby = serp.nearby;
-/** Maker meetups and events near a place. */
 export const events = serp.events;
-/** Tutorial videos. */
 export const videos = serp.videos;
 /** Google results, optionally with the text of the top pages (search_datasheet). */
 export const web = serp.web;
-/** One page's text through the Extract API. */
-export const extract = serp.extract;
-export const searchUsage = serp.usage;

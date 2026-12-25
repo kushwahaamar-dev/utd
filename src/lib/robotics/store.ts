@@ -6,6 +6,7 @@
 import type { LabStore } from "@/components/dock/types";
 import type { BridgeCommand, FigureState, RoboticsContent } from "@/content/schema";
 import { progressKey } from "@/lib/progress/keys";
+import { isRecord } from "@/lib/progress/storage";
 import { scoreQuiz, quizAfter } from "./quiz";
 import { allPass, type TaskRunResult } from "./runner";
 import { activeFaults, advanceSteps, canStart, currentStepIndex, emptySession, type StepsSession } from "./steps";
@@ -107,9 +108,6 @@ export function initialBenchState(setup: BenchSetup): BenchState {
 function notify(state: BenchState, notice: Notice): BenchState {
   return { ...state, notice: { seq: (state.notice?.seq ?? 0) + 1, notice } };
 }
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 /**
  * Takes a room host's steps, mode and task code, and walks this screen's figure to the same place:

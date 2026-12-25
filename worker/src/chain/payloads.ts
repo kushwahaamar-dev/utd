@@ -1,18 +1,11 @@
 import { PublicKey } from "@solana/web3.js";
 import { z } from "zod";
+import { walletAddress as wallet } from "@/lib/server/solana/common";
 
 // Payload shapes of the chain_job rows. issue_credential, submit_result and
 // settle_race are queued by the SpacetimeDB module (spacetime/src/chain.ts);
 // create_race is queued by the worker or an operator. Numbers may arrive as
 // JSON numbers or decimal strings (SpacetimeDB u64 ids are strings).
-
-const wallet = z.string().refine((v) => {
-  try {
-    return PublicKey.isOnCurve(new PublicKey(v).toBytes());
-  } catch {
-    return false;
-  }
-}, "not a wallet address");
 
 const address = z.string().refine((v) => {
   try {

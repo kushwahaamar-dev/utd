@@ -155,11 +155,6 @@ export class Pca9685 implements I2CDevice {
     return (((off - on) % 4096) + 4096) % 4096 / 4096;
   }
 
-  /** Pulse width in µs on a channel (for a servo). */
-  pulseUs(ch: number): number {
-    return (this.duty(ch) * 1_000_000) / this.hz;
-  }
-
   view() {
     return { pca9685: { hz: this.hz, duty: Array.from({ length: 16 }, (_, i) => Math.round(this.duty(i) * 4096) / 4096) } };
   }

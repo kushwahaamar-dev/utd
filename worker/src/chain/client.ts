@@ -8,11 +8,9 @@ import {
   decodeEntry,
   decodeRace,
   entryAddress,
-  getEntries,
   raceAddress,
   settleIx,
   submitResultIx,
-  type Entry,
   type Race,
 } from "@/lib/solana/race";
 import { loadChainConfig, type ChainConfig } from "./config";
@@ -40,8 +38,6 @@ export type ChainClient = {
   readonly config: ChainConfig;
   readonly connection: Connection;
   process(job: ChainJob): Promise<ChainResult>;
-  getRace(address: string): Promise<Race | null>;
-  getEntries(raceAddress: string): Promise<Entry[]>;
 };
 
 const MAX_BOUNTIES = 6;
@@ -228,7 +224,5 @@ export function createChainClient(
         return { status: "failed", error: describeError(error) };
       }
     },
-    getRace: loadRace,
-    getEntries: (address) => getEntries(connection, programId, new PublicKey(address)),
   };
 }
