@@ -5,7 +5,6 @@ export const DEG = Math.PI / 180;
 
 export const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
 export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
-export const hypot3 = (x: number, y: number, z: number) => Math.sqrt(x * x + y * y + z * z);
 
 /** Wraps an angle in degrees to (-180, 180]. */
 export function wrapDeg(a: number): number {

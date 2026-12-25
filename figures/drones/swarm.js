@@ -26,7 +26,6 @@
   const dirOf = mo => [Math.cos(mo.ang), Math.sin(mo.ang)];
   const along = (mo, r, side, z) => { const [ux, uy] = dirOf(mo); return [ux * r - uy * side, uy * r + ux * side, z]; };
 
-  /* ---------- the craft's own bench checks: Crazyradio link, decks and positioning, link loss ---------- */
   // A check is passed when its run has finished and the parts it ran on are still the same fitted parts the same
   // way round (taking a part off, re-seating it or turning it makes a fresh part object or orientation).
   const fresh = (() => { try { return /[?&]fresh=1(&|$)/.test(location.search); } catch { return false; } })();
@@ -169,7 +168,6 @@
     };
   }
 
-  /* ---------- drawings ---------- */
   // the plastic motor mounts: a foot on the mat, a tube round the can and a clip over the arm tip; the cans of the
   // coreless motors show above them, and the shaft turns while a test spins them
   function mounts(ctx){

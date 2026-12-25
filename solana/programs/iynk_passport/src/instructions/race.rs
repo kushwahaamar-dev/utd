@@ -14,8 +14,6 @@ fn is_finished(status: RaceStatus) -> bool {
     matches!(status, RaceStatus::Settled | RaceStatus::Cancelled)
 }
 
-// ---------------------------------------------------------------- create_race
-
 #[derive(Accounts)]
 #[instruction(race_id: u64)]
 pub struct CreateRace<'info> {
@@ -98,8 +96,6 @@ pub fn create_race(
     Ok(())
 }
 
-// ----------------------------------------------------------------- enter_race
-
 #[derive(Accounts)]
 pub struct EnterRace<'info> {
     #[account(
@@ -165,8 +161,6 @@ pub fn enter_race(ctx: Context<EnterRace>) -> Result<()> {
     Ok(())
 }
 
-// -------------------------------------------------------------- submit_result
-
 #[derive(Accounts)]
 pub struct SubmitResult<'info> {
     #[account(
@@ -218,8 +212,6 @@ pub fn submit_result(ctx: Context<SubmitResult>, lap_ms: u32, run_hash: [u8; 32]
     Ok(())
 }
 
-// ------------------------------------------------------------------ close_race
-
 #[derive(Accounts)]
 pub struct CloseRace<'info> {
     #[account(
@@ -242,8 +234,6 @@ pub fn close_race(ctx: Context<CloseRace>) -> Result<()> {
     race.closes_at = race.closes_at.min(Clock::get()?.unix_timestamp);
     Ok(())
 }
-
-// --------------------------------------------------------------------- settle
 
 #[derive(Accounts)]
 pub struct Settle<'info> {
@@ -306,8 +296,6 @@ pub fn settle<'info>(ctx: Context<'_, '_, 'info, 'info, Settle<'info>>) -> Resul
     Ok(())
 }
 
-// ----------------------------------------------------------------- cancel_race
-
 #[derive(Accounts)]
 pub struct CancelRace<'info> {
     #[account(
@@ -345,8 +333,6 @@ pub fn cancel_race(ctx: Context<CancelRace>) -> Result<()> {
     emit!(RaceCancelled { race: race.key(), refundable: race.pot });
     Ok(())
 }
-
-// ---------------------------------------------------------------- refund_entry
 
 #[derive(Accounts)]
 pub struct RefundEntry<'info> {

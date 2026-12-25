@@ -432,7 +432,6 @@ html:lang(zh-Hans) body {
 }
 
 @layer components {
-  /* An ink-bordered card on the page: offset ink shadow, hand-cut corners. */
   .rise {
     animation: rise 0.8s var(--ease-out-quint) both;
     animation-delay: calc(var(--i, 0) * 70ms);
@@ -634,9 +633,6 @@ html:lang(zh-Hans) body {
   .tok-cm { color: var(--code-cm); font-style: italic; }
   .tok-num { color: var(--code-num); }
   .tok-ty { color: var(--code-kw); }
-
-  /* Wobbly ink for inline SVG art: filter: url(#ink-hand) needs <InkFilters/>. */
-  .ink-hand { filter: url(#ink-hand); }
 }
 
 /* The hero's time-of-day slider: a track painted with the four skies and a paper thumb. */

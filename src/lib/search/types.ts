@@ -4,6 +4,7 @@
 
 export const OFFER_SOURCES = ["google_shopping", "amazon", "ebay", "walmart"] as const;
 export type OfferSource = (typeof OFFER_SOURCES)[number];
+export const DEFAULT_SOURCES: readonly OfferSource[] = ["google_shopping", "amazon", "ebay"];
 
 export type Offer = {
   source: OfferSource;

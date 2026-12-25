@@ -37,6 +37,7 @@ export function VoiceButton({
   const recorder = useRef<MediaRecorder | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const stopTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const starting = useRef(false);
 
   useEffect(
     () => () => {
@@ -70,11 +71,15 @@ export function VoiceButton({
   const start = async () => {
     const type = recorderType();
     if (type === null) return setState({ kind: "error", message: "unsupported" });
+    if (starting.current) return;
+    starting.current = true;
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
       return setState({ kind: "error", message: "denied" });
+    } finally {
+      starting.current = false;
     }
     const chunks: Blob[] = [];
     const next = new MediaRecorder(stream, type ? { mimeType: type } : undefined);

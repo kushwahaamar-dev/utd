@@ -303,7 +303,6 @@ A.remove = id => { const r = remove0(id); if (mine() && !B.isIn(id)) B.st.faults
 A.build = what => { if (mine() && B.st && !B.st.power) B.st.lr = fresh(); return build0(what); };
 A.strip = () => { if (mine() && B.st && !B.st.power) B.st.lr = fresh(); return strip0(); };
 
-/* ---------- the board ---------- */
 const LOW = ['R1', 'R2', 'R3', 'JL1', 'R4', 'R5', 'SW1', 'TP1', 'TP2', 'JP1'], TALL = ['J1', 'J2', 'C1', 'D1'], LAST = ['SHUNT', 'MM1'];
 const allIn = ids => ids.every(id => B.isIn(id));
 B.bench({

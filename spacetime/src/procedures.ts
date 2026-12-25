@@ -2,7 +2,7 @@ import { TimeDuration, Timestamp } from "spacetimedb";
 import { t } from "spacetimedb/server";
 import spacetimedb from "./schema";
 import { OFFER_NORMALIZERS, webResults, type OfferSource } from "./search-normalize";
-import { take, type Ctx } from "./util";
+import { SESSION_LANGS, take, type Ctx } from "./util";
 
 const NVIDIA_BASE = "https://integrate.api.nvidia.com/v1";
 const DEFAULT_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b";
@@ -34,7 +34,7 @@ const LANG_NAMES: Record<string, string> = {
 };
 
 export const translateMessage = spacetimedb.procedure({ messageId: t.u64(), lang: t.string() }, ApiResult, (ctx, { messageId, lang }) => {
-  if (!/^[a-z]{2}(-[A-Za-z]{2,4})?$/.test(lang)) return bad("bad language code");
+  if (!SESSION_LANGS.test(lang)) return bad("bad language code");
   const key = ctx.env.NVIDIA_API_KEY;
   if (!key) return bad("not configured: NVIDIA_API_KEY is not set on this database");
 

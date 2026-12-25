@@ -64,9 +64,8 @@ B.part('tip120', {
     const items = [];
     // leads: narrow from the hole, the wide shoulder under the body
     let leads = '';
-    L.forEach((h, i) => { const x = (i - 1) * 2.54, top = W(x, 0, z0), sh = W(x, 0, z0 - 2.2);
-      leads += rod(h, [h[0], h[1], h[2] + 1.4], .36, B.M.tin, toneI, .45) + rod([h[0], h[1], h[2] + 1.4], sh, .36, B.M.tin, toneI, .45) + B.slabW(W, x - .65, -.25, x + .65, .25, z0 - 2.2, z0, B.M.tin, toneI, .45);
-      void top; });
+    L.forEach((h, i) => { const x = (i - 1) * 2.54, sh = W(x, 0, z0 - 2.2);
+      leads += rod(h, [h[0], h[1], h[2] + 1.4], .36, B.M.tin, toneI, .45) + rod([h[0], h[1], h[2] + 1.4], sh, .36, B.M.tin, toneI, .45) + B.slabW(W, x - .65, -.25, x + .65, .25, z0 - 2.2, z0, B.M.tin, toneI, .45); });
     items.push({ box: B.aabb([W(-3.4, -1, 0), W(3.4, 1, z0)]), svg: leads });
     // tab (collector) across the whole back, with its hole
     let tab = B.slabW(W, -5, yb, 5, yt, z0, zt, TAB, toneI, .9);

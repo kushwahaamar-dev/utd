@@ -10,8 +10,6 @@ import type { BoardProfile } from '../profiles';
  * edge per step, then the combinational logic settles.
  */
 
-// Lexer ------------------------------------------------------------------------------
-
 interface Tok {
   k: 'id' | 'num' | 'str' | 'op' | 'eof';
   v: string;
@@ -115,8 +113,6 @@ function lex(src: string): Tok[] {
   return out;
 }
 
-// AST -----------------------------------------------------------------------------------
-
 type VExpr =
   | { k: 'num'; p: SourcePos; value: number; width: number | null }
   | { k: 'id'; p: SourcePos; name: string }
@@ -157,8 +153,6 @@ interface ModuleAst {
   initials: VStmt[];
   instances: { mod: string; name: string; params: { name: string | null; value: VExpr }[]; conns: { port: string | null; e: VExpr | null }[]; p: SourcePos }[];
 }
-
-// Parser ---------------------------------------------------------------------------------
 
 class VParser {
   private i = 0;
@@ -567,8 +561,6 @@ class VParser {
     throw syntaxError(`unexpected '${c.v || 'end of file'}' in an expression`, c);
   }
 }
-
-// Elaboration and simulation -----------------------------------------------------------------
 
 const mask = (w: number) => (w >= 32 ? 0xffffffff : (2 ** w) - 1);
 const m32 = (v: number) => v >>> 0;
@@ -1026,7 +1018,6 @@ export function compileVerilog(source: string, profile: BoardProfile, overrides:
   const clockHz = topOverrides.get('CLK_HZ') ?? profile.clockHz;
   elaborate(top, '', topOverrides, 0);
 
-  // Check the top ports against the board's pins (the constraints file).
   const boardPorts = new Map(fpga.ports.map((p) => [p.name, p]));
   const topDecls = new Map(top.decls.map((d) => [d.name, d]));
   for (const port of top.ports) {

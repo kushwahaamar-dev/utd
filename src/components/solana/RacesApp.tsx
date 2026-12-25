@@ -162,7 +162,6 @@ function Races() {
   );
 }
 
-/** /[lang]/races: every prize race from the module, with the enter flow. */
 export function RacesApp() {
   return (
     <SolanaProvider>

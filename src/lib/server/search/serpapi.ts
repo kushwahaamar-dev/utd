@@ -4,6 +4,7 @@ import { env } from "@/lib/server/env";
 import { withTimeout } from "@/lib/server/http";
 import type { EventsInput, NearbyInput, OfferPartInput, VideosInput, WebInput } from "@/lib/search/schema";
 import { LL_PATTERN } from "@/lib/search/schema";
+import { DEFAULT_SOURCES } from "@/lib/search/types";
 import type {
   MakerEvent,
   NearbyKind,
@@ -35,7 +36,6 @@ export const ENGINES = [
   "google_maps",
   "google_events",
   "youtube",
-  "google_lens",
   "extract",
 ] as const;
 export type Engine = (typeof ENGINES)[number];
@@ -120,8 +120,6 @@ const OFFER_NORMALIZERS: Record<OfferSource, (raw: unknown) => Offer[]> = {
   walmart: normalize.walmartOffers,
 };
 
-export const DEFAULT_SOURCES: readonly OfferSource[] = ["google_shopping", "amazon", "ebay"];
-
 /** Google's language codes: Simplified Chinese is zh-cn. */
 const googleHl = (locale: Locale): string => (locale === "zh" ? "zh-cn" : locale);
 
@@ -137,7 +135,7 @@ export function createSerpApi(options: SerpApiOptions) {
   const limit = semaphore(MAX_CONCURRENT);
   let used = 0;
 
-  async function send(engine: Engine, params: Params, signal?: AbortSignal): Promise<unknown> {
+  async function send(engine: Engine, params: Params): Promise<unknown> {
     const url = new URL(ENDPOINT);
     url.searchParams.set("engine", engine);
     for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
@@ -148,7 +146,7 @@ export function createSerpApi(options: SerpApiOptions) {
     for (let attempt = 0; ; attempt++) {
       let res: Response;
       try {
-        res = await doFetch(url, { signal: withTimeout(timeout, signal), headers: { accept: "application/json" } });
+        res = await doFetch(url, { signal: withTimeout(timeout), headers: { accept: "application/json" } });
       } catch (error) {
         const name = (error as { name?: unknown } | null)?.name;
         const timedOut = name === "TimeoutError" || name === "AbortError";
@@ -186,6 +184,17 @@ export function createSerpApi(options: SerpApiOptions) {
     }
   }
 
+  function untilAborted<T>(task: Promise<T>, signal?: AbortSignal): Promise<T> {
+    if (!signal) return task;
+    const cancelled = () => new SearchError("upstream_timeout", "The search was cancelled.");
+    if (signal.aborted) return Promise.reject(cancelled());
+    return new Promise<T>((resolve, reject) => {
+      const onAbort = () => reject(cancelled());
+      signal.addEventListener("abort", onAbort, { once: true });
+      task.then(resolve, reject).finally(() => signal.removeEventListener("abort", onAbort));
+    });
+  }
+
   /** One SerpApi search, through the cache and the budget. */
   async function search(engine: Engine, params: Params, signal?: AbortSignal): Promise<unknown> {
     if (!ENGINES.includes(engine)) throw new Error(`SerpApi engine "${engine}" is not on the whitelist.`);
@@ -194,19 +203,20 @@ export function createSerpApi(options: SerpApiOptions) {
     const hit = cache.get(key);
     if (hit !== undefined) return hit;
     const pending = inflight.get(key);
-    if (pending) return pending;
+    if (pending) return untilAborted(pending, signal);
     if (used >= options.budget) {
       throw new SearchError("quota_exhausted", "This deployment's search budget is used up; cached results still work.");
     }
     used++;
-    const task = limit(() => send(engine, params, signal))
+    // The request is shared with later callers, so one caller hanging up must not cancel it.
+    const task = limit(() => send(engine, params))
       .then((body) => {
         cache.set(key, body);
         return body;
       })
       .finally(() => inflight.delete(key));
     inflight.set(key, task);
-    return task;
+    return untilAborted(task, signal);
   }
 
   async function offers(
@@ -296,12 +306,7 @@ const serp = createSerpApi({ key: env.SERPAPI_KEY, budget: env.SERPAPI_MONTHLY_B
 export const offers = serp.offers;
 /** Makerspaces, electronics and hobby shops, flying fields near a point or a place. */
 export const nearby = serp.nearby;
-/** Maker meetups and events near a place. */
 export const events = serp.events;
-/** Tutorial videos. */
 export const videos = serp.videos;
 /** Google results, optionally with the text of the top pages (search_datasheet). */
 export const web = serp.web;
-/** One page's text through the Extract API. */
-export const extract = serp.extract;
-export const searchUsage = serp.usage;

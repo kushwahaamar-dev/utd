@@ -87,7 +87,8 @@ export const createRoom = defineTool({
     try {
       room = await mintRoom(target.lab, target.id);
     } catch (error) {
-      throw new ToolError("upstream", `iynk could not open a room right now (the realtime server did not answer). Try again in a moment.`);
+      console.error("[mcp] create_room: mintRoom failed:", error instanceof Error ? error.name : typeof error);
+      throw new ToolError("upstream", "iynk could not open a room right now (the realtime server did not answer). Try again in a moment.");
     }
     const link = new URL(itemUrl(ctx.siteUrl, locale, target.lab, target.id));
     link.searchParams.set(ROOM_PARAM, room);

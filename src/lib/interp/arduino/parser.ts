@@ -1,6 +1,4 @@
-import { InterpError, syntaxError, unsupported, type SourcePos } from '../errors';
-
-// Tokens ----------------------------------------------------------------------
+import { syntaxError, unsupported, type SourcePos } from '../errors';
 
 export type TokKind = 'id' | 'num' | 'str' | 'chr' | 'op' | 'eof';
 export interface Tok {
@@ -31,12 +29,6 @@ export function lex(src: string): Preprocessed {
   let line = 1;
   let lineStart = 0;
   const pos = () => ({ line, col: i - lineStart + 1 });
-
-  const lexLine = (text: string, ln: number, col0: number, out: Tok[]) => {
-    // Lex a single preprocessor body line (no newlines inside).
-    const sub = lexRaw(text, ln, col0);
-    out.push(...sub);
-  };
 
   while (i < src.length) {
     const c = src[i];
@@ -93,7 +85,7 @@ export function lex(src: string): Preprocessed {
         if (!dm) throw syntaxError('#define needs a name', start);
         const params = dm[2] !== undefined ? dm[3].split(',').map((s) => s.trim()).filter(Boolean) : null;
         const body: Tok[] = [];
-        lexLine(dm[4], start.line, start.col, body);
+        body.push(...lexRaw(dm[4], start.line, start.col));
         defines.set(dm[1], { params, body });
       } else if (dir === 'pragma' || dir === 'undef' || dir === 'error' || dir === 'warning') {
         if (dir === 'undef') defines.delete(rest.trim());
@@ -102,9 +94,6 @@ export function lex(src: string): Preprocessed {
       }
       continue;
     }
-    // Ordinary token: find its extent with the raw lexer on the rest of the line.
-    let end = src.indexOf('\n', i);
-    if (end < 0) end = src.length;
     const t = lexOne(src, i, line, i - lineStart + 1);
     toks.push(t.tok);
     i = t.next;
@@ -233,8 +222,6 @@ function lexOne(src: string, i: number, line: number, col: number): { tok: Tok; 
   throw syntaxError(`unexpected character '${c}'`, p);
 }
 
-// AST -------------------------------------------------------------------------
-
 export interface TypeSpec {
   /** Canonical base name: "int", "unsigned long", "float", "String", "Servo"... */
   base: string;
@@ -303,7 +290,6 @@ export interface FuncDecl {
   name: string;
   params: Param[];
   body: Stmt | null;
-  isr: boolean;
 }
 
 export type Top =
@@ -316,8 +302,6 @@ export interface Unit {
   tops: Top[];
   includes: { name: string; line: number }[];
 }
-
-// Parser ------------------------------------------------------------------------
 
 const BASIC = new Set(['void', 'int', 'char', 'float', 'double', 'bool', 'boolean', 'byte', 'word', 'long', 'short', 'unsigned', 'signed', 'String', 'size_t',
   'int8_t', 'uint8_t', 'int16_t', 'uint16_t', 'int32_t', 'uint32_t', 'int64_t', 'uint64_t', 'auto']);
@@ -539,10 +523,10 @@ export class Parser {
 
   private parseFunction(ret: TypeSpec, nameTok: Tok): FuncDecl {
     const params = this.parseParams();
-    if (this.eat(';')) return { k: 'func', p: nameTok, ret, name: nameTok.v, params, body: null, isr: false };
+    if (this.eat(';')) return { k: 'func', p: nameTok, ret, name: nameTok.v, params, body: null };
     if (!this.is('{')) throw syntaxError(`expected '{' to start the body of ${nameTok.v}()`, this.cur);
     const body = this.block();
-    return { k: 'func', p: nameTok, ret, name: nameTok.v, params, body, isr: false };
+    return { k: 'func', p: nameTok, ret, name: nameTok.v, params, body };
   }
 
   private parseDeclRest(ty: TypeSpec, nameTok: Tok, start: SourcePos): Extract<Stmt, { k: 'decl' }> {
@@ -917,5 +901,3 @@ export function parseSketch(src: string, typeNames: Iterable<string>): Unit {
   const p = new Parser(pre.tokens, typeNames);
   return p.parseUnit(pre.includes);
 }
-
-export { InterpError };

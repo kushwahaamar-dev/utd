@@ -72,8 +72,8 @@ export function tokenize(src: string): Tok[] {
       while (i < src.length && src[i] !== '\n') i++;
       continue;
     }
-    if (c === '\\' && src[i + 1] === '\n') {
-      i += 2;
+    if (c === '\\' && (src[i + 1] === '\n' || (src[i + 1] === '\r' && src[i + 2] === '\n'))) {
+      i += src[i + 1] === '\r' ? 3 : 2;
       line++;
       lineStart = i;
       continue;
@@ -376,14 +376,13 @@ export class PyParser {
           const a = this.block();
           let b: PStmt[] | undefined;
           if (this.isKw('elif')) {
+            this.t[this.i] = { ...this.c, v: 'if' };
             b = this.stmt();
           } else if (this.eatKw('else')) b = this.block();
           return [{ k: 'if', p, c: cond, a, b }];
         }
         case 'elif':
-          // Reached through the if branch above: parse like an if.
-          this.t[this.i] = { ...c, v: 'if' };
-          return this.stmt();
+          throw syntaxError("'elif' without a matching if above it", c, 'check that the elif lines up with its if');
         case 'else':
           throw syntaxError("'else' without a matching if, for, while or try above it", c, 'check that the else lines up with its if');
         case 'while': {

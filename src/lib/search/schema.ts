@@ -2,9 +2,6 @@ import { z } from "zod";
 import { LOCALES } from "@/i18n/config";
 import { NEARBY_KINDS, OFFER_SOURCES } from "./types";
 
-// Request bodies of the /api/search/* routes. The routes
-// validate with these; callers import the inferred types.
-
 const query = (max: number) => z.string().trim().min(2).max(max);
 
 /** The page language, for engines that localise their answers (Maps hours, YouTube, Google). */

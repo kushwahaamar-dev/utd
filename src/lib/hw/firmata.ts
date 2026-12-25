@@ -11,20 +11,17 @@ export const SET_PIN_MODE = 0xf4;
 export const SET_DIGITAL_PIN_VALUE = 0xf5;
 export const END_SYSEX = 0xf7;
 export const REPORT_VERSION = 0xf9;
-export const SYSTEM_RESET = 0xff;
 
 export const ANALOG_MAPPING_QUERY = 0x69;
 export const ANALOG_MAPPING_RESPONSE = 0x6a;
 export const CAPABILITY_QUERY = 0x6b;
 export const CAPABILITY_RESPONSE = 0x6c;
-export const PIN_STATE_QUERY = 0x6d;
 export const PIN_STATE_RESPONSE = 0x6e;
 export const EXTENDED_ANALOG = 0x6f;
 export const SERVO_CONFIG = 0x70;
 export const STRING_DATA = 0x71;
 export const REPORT_FIRMWARE = 0x79;
 export const SAMPLING_INTERVAL = 0x7a;
-export const SAMPLING_INTERVAL_QUERY = 0x7c;
 
 /** Pin modes, as SET_PIN_MODE and the capability response number them. */
 export const PinMode = {
@@ -109,10 +106,6 @@ export const encode = {
   queryFirmware: () => sysex(REPORT_FIRMWARE),
   queryCapabilities: () => sysex(CAPABILITY_QUERY),
   queryAnalogMapping: () => sysex(ANALOG_MAPPING_QUERY),
-  queryPinState(pin: number) {
-    checkPin(pin);
-    return sysex(PIN_STATE_QUERY, pin);
-  },
   setPinMode(pin: number, mode: PinModeCode) {
     checkPin(pin);
     return bytes(SET_PIN_MODE, pin, mode);
@@ -121,11 +114,6 @@ export const encode = {
   digitalPort(port: number, value: number) {
     if (!Number.isInteger(port) || port < 0 || port > 15) throw new RangeError(`Firmata port ${port} is outside 0-15`);
     return bytes(DIGITAL_MESSAGE | port, value & 0x7f, (value >> 7) & 0x01);
-  },
-  /** One OUTPUT pin (protocol 2.5+). */
-  digitalPin(pin: number, level: 0 | 1) {
-    checkPin(pin);
-    return bytes(SET_DIGITAL_PIN_VALUE, pin, level ? 1 : 0);
   },
   /** PWM duty or servo position. Pins above 15 and values above 14 bits use EXTENDED_ANALOG. */
   analogWrite(pin: number, value: number) {
@@ -153,7 +141,6 @@ export const encode = {
     const v = Math.min(0x3fff, Math.max(1, Math.round(ms)));
     return sysex(SAMPLING_INTERVAL, v & 0x7f, (v >> 7) & 0x7f);
   },
-  systemReset: () => bytes(SYSTEM_RESET),
 };
 
 function parseSysex(command: number, data: number[]): FirmataMessage {

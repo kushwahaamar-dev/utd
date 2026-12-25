@@ -47,7 +47,7 @@ export const EMPTY_SAVED: Readonly<Saved> = Object.freeze({
   settings: DEFAULT_SETTINGS,
 });
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 /**

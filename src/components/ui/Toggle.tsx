@@ -12,7 +12,6 @@ type ToggleProps = {
   className?: string;
 };
 
-/** An on/off switch (role="switch") with a visible label. */
 export function Toggle({ checked, onChange, label, description, disabled, className }: ToggleProps) {
   const id = useId();
   return (

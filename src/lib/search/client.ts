@@ -6,7 +6,8 @@ import { track } from "@/lib/telemetry";
 import type { StdbActions } from "@/lib/stdb";
 import { rankOffers } from "./rank";
 import type { EventsInput, NearbyInput, OfferPartInput, VideosInput } from "./schema";
-import type { EventsResponse, NearbyResponse, Offer, OffersResponse, OfferSource, VideosResponse } from "./types";
+import { DEFAULT_SOURCES } from "./types";
+import type { EventsResponse, NearbyResponse, Offer, OffersResponse, VideosResponse } from "./types";
 
 export type FailCode = "not_configured" | "rate_limited" | "failed";
 
@@ -46,8 +47,6 @@ async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promi
 export const fetchNearby = (input: NearbyInput, signal?: AbortSignal) => post<NearbyResponse>("/api/search/nearby", input, signal);
 export const fetchEvents = (input: EventsInput, signal?: AbortSignal) => post<EventsResponse>("/api/search/events", input, signal);
 export const fetchVideos = (input: VideosInput, signal?: AbortSignal) => post<VideosResponse>("/api/search/videos", input, signal);
-
-const DEFAULT_SOURCES: readonly OfferSource[] = ["google_shopping", "amazon", "ebay"];
 
 function failCode(error: string): FailCode {
   if (error.startsWith("not configured")) return "not_configured";

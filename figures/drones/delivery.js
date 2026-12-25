@@ -42,7 +42,6 @@
   };
   const flow = (ctx, kind, pts) => ctx.flows.push({ kind, pts: pts.map(p => Wp(...p)) });
 
-  /* ---------- the craft's own bench checks: compass, GPS lock, winch, failsafe ---------- */
   // A check is passed when its run has finished and the parts it ran on are still the same fitted parts the same
   // way round (taking a part off, re-seating it or flipping it makes a fresh part object or orientation).
   const fresh = (() => { try { return /[?&]fresh=1(&|$)/.test(location.search); } catch (e) { return false; } })();
@@ -148,7 +147,6 @@
     };
   }
 
-  /* ---------- drawings ---------- */
   function frame(ctx){
     const out = [];
     out.push(gg.plate(SD.rrect(240, 220, 14), HUB0, HUB1 - HUB0, 'carbon'));

@@ -89,4 +89,4 @@ it funded.
 - `src/lib/solana/race.ts`: PDAs, account decoders, instruction builders, `parseRaceEvents`, `splitPot` (mirrors the Rust payout math), reads (`getRace`, `listRaces`, `getEntries`).
 - `src/lib/solana/race-actions.ts`: `enterRace`, `refundEntry` (wallet-adapter signing).
 - `worker/src/chain/`: `processChainJob`, `watchProgram`, `replayRecent`, and the helpers that map chain state to the SpacetimeDB worker reducers.
-- `src/components/solana/`: `RaceCard`, `RaceResult`, `CredentialStamp` (props only).
+- `src/components/solana/`: `RaceCard`, `RaceResult` (props only).

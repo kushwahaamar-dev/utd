@@ -24,7 +24,6 @@ export type TaskRunResult =
 
 export type TaskRunner = (request: RunRequest, checks: readonly Check[]) => Promise<TaskRunResult>;
 
-/** Runs the task through the shared check path and reports its checks. */
 export const interpRunner: TaskRunner = async (request, checks) => {
   const { trace, results } = await startChecks({ ...request, variant: null, checks: [...checks] }).result;
   const serial = trace.serial.map((line) => line.text);

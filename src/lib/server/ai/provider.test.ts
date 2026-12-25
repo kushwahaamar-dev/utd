@@ -131,6 +131,13 @@ describe("chat streaming", () => {
     expect(events.at(-1)).toMatchObject({ type: "done", usage: { provider: "nemotron", inTokens: 3, outTokens: 1 } });
   });
 
+  it("never sends the hosted NVIDIA key to the self-hosted endpoint", async () => {
+    const { calls } = fakeFetch(completion("ok"));
+    const { chat } = await load({ NVIDIA_API_KEY: "nv", NEMOTRON_BASE_URL: "http://gpu.example:8000/v1", NEMOTRON_API_KEY: "vllm-token" });
+    await chat({ messages });
+    expect((calls[0].init.headers as Record<string, string>).authorization).toBe("Bearer vllm-token");
+  });
+
   it("uses only the self-hosted endpoint when no hosted key is set", async () => {
     const { calls } = fakeFetch(completion("ok"));
     const { chat } = await load({ NEMOTRON_BASE_URL: "http://gpu.example:8000/v1" });

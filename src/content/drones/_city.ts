@@ -113,7 +113,6 @@ function layout(): RangePrim[] {
     }
   }
 
-  // south-west park: trees round the pad
   for (const [x, y, h] of [[8, 8, 3.6], [30, 9, 3.2], [9, 30, 3], [31, 31, 3.4], [27, 24, 2.8], [8, 19, 3.1], [20, 8, 2.9]]) p.push({ type: 'tree', x, y, h });
 
   // hotel with a rooftop water tower, and a low annex
@@ -143,7 +142,7 @@ function layout(): RangePrim[] {
   p.push({ type: 'box', x: 80, y: 60, z: 14, w: 16, d: 5, h: 3.2, col: COL.concrete, kind: 'building', win: 1.6 });
   p.push(...roof(60, 60, 24, 24, 26, 8), ...roof(100, 60, 24, 24, 32, 11));
 
-  // covered market, lamp posts and a delivery truck at the kerb
+  // covered market and a delivery truck at the kerb
   p.push(tower(128, 150, 48, 72, 8, COL.mustard));
   p.push(block(36.4, 54, 2.3, 6.4, 3.1, COL.red, 'obstacle'), block(36.4, 57.6, 2.3, 1.6, 2.2, '#e8e2d2', 'obstacle'));
 
@@ -178,7 +177,6 @@ function layout(): RangePrim[] {
   for (const z of [4, 8, 12]) p.push({ type: 'box', x: 104, y: 106, z, w: 10, d: 10, h: 0.3, col: COL.concrete2, kind: 'building' });
   p.push(block(90, 108, 4, 2.4, 2.6, COL.steel, 'obstacle'), block(96, 89, 2.4, 6, 0.9, COL.mustard, 'obstacle'));
 
-  // landmark tower with a water tank and an antenna
   p.push(tower(128, 150, 88, 112, 48, COL.blue), ...roof(139, 100, 22, 24, 48, 10), ...waterTower(134, 105, 48));
 
   // brick facade with a window slot (2.2 m wide, 1.6 m high, 7 m up), rubble and scaffolding behind
@@ -218,7 +216,6 @@ function layout(): RangePrim[] {
     for (const dx of [-0.9, 0.9]) p.push(block(124.4 + dx, mid, 0.07, line[i + 1] - line[i], 0.07, '#3d3935', 'wire', 10.4));
   }
 
-  // lamp posts and street trees along the avenues
   for (const y of [40, 80, 120]) for (let x = 10; x < 154; x += 22) p.push(...lamp(x, y - 5.2, 0.8));
   for (const x of [40, 80]) for (let y = 14; y < 150; y += 22) if (y % 40 > 6 && y % 40 < 34) p.push(...lamp(x + 5.2, y, -0.8));
   for (const [x, y] of [[35.5, 90], [35.5, 118], [84.5, 30], [84.5, 92], [45, 100], [75, 100], [118, 56], [118, 90]]) p.push({ type: 'tree', x, y, h: 3.2 });
@@ -226,7 +223,7 @@ function layout(): RangePrim[] {
   return p;
 }
 
-/** Gate race: twelve gates, counter-clockwise nothing, clockwise everything, ~520 m a lap. */
+/** Gate race: twelve gates, ~520 m a lap. */
 const raceGates: Gate[] = [
   [40, 54, 90, 1.4],
   [40, 88, 90, 2.4],
@@ -280,12 +277,11 @@ export const STRESS_EVENTS: RangeStressEvent[] = [
 
 export type CityId = 'downtown' | 'gauntlet' | 'stress';
 
-/** Medal times differ by craft: a racer laps faster than a whoop. `speed` scales the quad5's. */
-export function cityCourses(pick: CityId[], scale = 1): Course[] {
+/** Medal times differ by craft: a racer laps faster than a whoop. */
+export function cityCourses(pick: CityId[]): Course[] {
   const prims = layout();
-  const par = (gold: number, silver: number, bronze: number) => ({ gold: Math.round(gold * scale), silver: Math.round(silver * scale), bronze: Math.round(bronze * scale) });
   const all: Record<CityId, Course> = {
-    downtown: { id: 'downtown', kind: 'gates', title: 'courses.downtown.title', brief: 'courses.downtown.brief', ...raceProps, prims, gates: raceGates, goals: [], par: par(52, 68, 100) },
+    downtown: { id: 'downtown', kind: 'gates', title: 'courses.downtown.title', brief: 'courses.downtown.brief', ...raceProps, prims, gates: raceGates, goals: [], par: { gold: 52, silver: 68, bronze: 100 } },
     gauntlet: {
       id: 'gauntlet',
       kind: 'checkpoints',
@@ -296,7 +292,7 @@ export function cityCourses(pick: CityId[], scale = 1): Course[] {
       prims,
       gates: [],
       goals: gauntletGoals,
-      par: par(70, 95, 140),
+      par: { gold: 70, silver: 95, bronze: 140 },
     },
     stress: {
       id: 'stress',
@@ -307,7 +303,7 @@ export function cityCourses(pick: CityId[], scale = 1): Course[] {
       prims,
       gates: [],
       goals: stressGoals,
-      par: par(100, 125, 150),
+      par: { gold: 100, silver: 125, bronze: 150 },
       stress: { limit: 150, events: STRESS_EVENTS },
     },
   };

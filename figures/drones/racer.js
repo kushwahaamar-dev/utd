@@ -86,7 +86,6 @@
   };
 
   // the craft's own bench checks: api.pass(id) reports state.extra.<id> until a part is re-seated or the quad is stripped
-  const pass = (api, id) => api.pass(id);
   const failsafeTest = api => {
     if (!api.isOn('RX') || !api.isOn('FC')) return api.say('Fit the receiver and the flight controller first', 2600, 'buzz');
     if (api.isOn('PROPS')) return api.say('PROPS OFF! Never spin motors on the bench with props on', 2600, 'buzz');
@@ -95,7 +94,7 @@
     api.log('RXLOSS: failsafe stage 1 for failsafe_delay = 15 (1.5 s)');
     api.log('failsafe stage 2: DROP, motors stopped, disarmed');
     api.say('Radio off: after 1.5 s the motors stopped and the quad disarmed (DROP). Failsafe works', 3600, 'ding');
-    pass(api, 'failsafe');
+    api.pass('failsafe');
   };
   const rxTest = api => {
     if (!api.isOn('RX') || !api.isOn('FC')) return api.say('Fit the receiver and the flight controller first', 2600, 'buzz');
@@ -103,7 +102,7 @@
     api.log('roll, pitch, yaw 1000-1500-2000 us, throttle 1000 us at low stick');
     api.log('AUX1 arm switch 1000 / 2000 us');
     api.say('Receiver bound: every channel moves the right way, 1000-2000 µs, arm switch on AUX1', 3200, 'ding');
-    pass(api, 'rx');
+    api.pass('rx');
   };
 
   SD.define({

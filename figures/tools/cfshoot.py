@@ -22,10 +22,11 @@ import datetime
 import json
 import os
 import sys
+import tempfile
 import urllib.parse
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-SCRATCH = '/private/tmp/claude-501/-Users-amar-Codes-ak-simlab/327c458a-8849-435d-a3e9-20eb9855a68f/scratchpad'
+SCRATCH = os.path.join(tempfile.gettempdir(), 'cfshoot')
 ANGLES = [('45', 'yaw=45'), ('110', 'yaw=110'), ('170', 'yaw=170'), ('230', 'yaw=230'), ('300', 'yaw=300'),
           ('top', 'yaw=20&pitch=62'), ('high-back', 'yaw=200&pitch=70')]
 T0 = datetime.datetime(2026, 1, 1)

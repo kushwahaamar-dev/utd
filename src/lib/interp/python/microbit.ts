@@ -2,12 +2,11 @@
 // edge-connector I2C bus, music and radio.
 
 import { Mpu6050 } from '../devices';
+import { clamp } from '../../flight/math';
 import { charPixels, scrollColumns, scrollFrame } from '../font5x5';
 import type { Gen } from '../exec';
 import { mod, nat, natGen, nclass, sleepGen } from './native';
 import { I, PyBytes, PyInstance, PyList, PyModule, PyRt, PyTuple, pyErr, toBig, toNum, truthy, type PyValue } from './runtime';
-
-const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 
 // micro:bit images: 5 rows of brightness digits 0-9.
 const IMAGES: Record<string, string> = {
@@ -71,8 +70,6 @@ export function installMicrobit(rt: PyRt): void {
     return null;
   }
   const display = new PyInstance(nclass('MicroBitDisplay', {
-    show: () => null,
-    scroll: () => null,
     clear: () => { cancelAnim(); show(new Array(25).fill(0)); return null; },
     set_pixel: (_s, [x, y, v]) => {
       cancelAnim();

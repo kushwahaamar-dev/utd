@@ -85,11 +85,6 @@ export function readSticks(inp: InputState, climb: boolean, dt: number): Sticks 
   return out;
 }
 
-/** Where a manual throttle stick parks: centred in climb modes, at the bottom otherwise. */
-export function parkedThrottle(climb: boolean, manualThrottle: number) {
-  return climb ? 0 : manualThrottle * 2 - 1;
-}
-
 export type Channel = "throttle" | "yaw" | "pitch" | "roll";
 export const CHANNELS: Channel[] = ["throttle", "yaw", "pitch", "roll"];
 

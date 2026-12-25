@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
-import { CredentialStamp } from "./CredentialStamp";
 import { RaceCard, type RaceCardRace } from "./RaceCard";
 import { RaceResult } from "./RaceResult";
 import { formatCountdown, formatLap, formatSol, sharePercent } from "./format";
@@ -78,12 +77,4 @@ test("RaceResult lists the 50/30/20 split and links the transaction", () => {
   expect(screen.getByText("20%")).toBeTruthy();
   expect(screen.getByText("0.5 SOL")).toBeTruthy();
   expect(screen.getByRole("link", { name: /View transaction/ }).getAttribute("href")).toContain("cluster=devnet");
-});
-
-test("CredentialStamp shows the skill, score, date and explorer links", () => {
-  render(<CredentialStamp skillId="drone:quad5:safety" title="Quad 5 safety" score={92} issuedAt={1_800_000_000} address={A} signature={"3".repeat(88)} />);
-  expect(screen.getByText("Quad 5 safety")).toBeTruthy();
-  expect(screen.getByText("92")).toBeTruthy();
-  expect(screen.getByText("2027-01-15")).toBeTruthy();
-  expect(screen.getAllByRole("link")).toHaveLength(2);
 });

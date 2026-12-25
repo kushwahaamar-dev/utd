@@ -1,4 +1,3 @@
-// Run-log fixtures shared by the module tests.
 const BUILT = { FRAME: 0, MOTORS: 0, ESC: 0, WIRES: 0, FC: 0, XT60: 0, CAM: 0, RX: 0, VTX: 0, TOP: 0, BATT: 0, PROPS: 0 };
 
 export const GOOD_EVENTS = [

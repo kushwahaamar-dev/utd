@@ -233,8 +233,6 @@ class Compiler {
     };
   }
 
-  // Types -----------------------------------------------------------------------
-
   private type(ts: TypeSpec, p: SourcePos): Ty {
     if (ts.base === 'auto') return T.void; // resolved from the initialiser
     if (ts.ptr > 0) {
@@ -283,8 +281,6 @@ class Compiler {
     return c.cv;
   }
 
-  // Scopes ----------------------------------------------------------------------
-
   private lookup(name: string): Sym | undefined {
     for (let i = this.scopes.length - 1; i >= 0; i--) {
       const s = this.scopes[i].get(name);
@@ -305,8 +301,6 @@ class Compiler {
     if (global) return this.nGlobals++;
     return this.fn!.slots++;
   }
-
-  // Declarations ----------------------------------------------------------------
 
   /** Declare variables; returns initialiser closures to run (globals at boot, locals in place). */
   private declare(d: Extract<Stmt, { k: 'decl' }>, global: boolean): Array<(f: Frame) => void> {
@@ -365,10 +359,8 @@ class Compiler {
       const rt = this.rt;
       if (g) {
         const fn = init;
-        if (isStatic) {
-          // Function statics initialise once, at boot.
-          this.globalInits.push((f) => (rt.G[slot] = fn(f)));
-        } else this.globalInits.push((f) => (rt.G[slot] = fn(f)));
+        // Function statics initialise once, at boot.
+        this.globalInits.push((f) => (rt.G[slot] = fn(f)));
       } else if (initGen) {
         const ig = initGen;
         (out as unknown as { gen?: (f: Frame) => Gen<void> }[]).push(Object.assign((f: Frame) => void f, {
@@ -428,8 +420,6 @@ class Compiler {
     };
   }
 
-  // Functions ---------------------------------------------------------------------
-
   private compileFunction(sym: FnSym, d: FuncDecl): void {
     const outer = this.fn;
     this.fn = sym;
@@ -470,8 +460,6 @@ class Compiler {
     if (t.k === 'struct') return cloneValue;
     return wrapper(t);
   }
-
-  // Statements --------------------------------------------------------------------
 
   private stmt(s: Stmt): CS {
     const rt = this.rt;
@@ -657,8 +645,6 @@ class Compiler {
     return truthy(c);
   }
 
-  // Expressions -------------------------------------------------------------------
-
   /** Convert an expression to type `to` (implicit conversion on assignment/argument). */
   private coerce(c: CE, to: Ty, p: SourcePos): CE {
     const from = c.t;
@@ -766,7 +752,7 @@ class Compiler {
       }
       case 'lambda': {
         // Capture-less lambda: compile like a nested void function.
-        const decl: FuncDecl = { k: 'func', p: e.p, ret: { base: 'void', ptr: 0, isConst: false, isStatic: false, isVolatile: false, rtc: false, ref: false }, name: 'lambda', params: e.params, body: e.body, isr: false };
+        const decl: FuncDecl = { k: 'func', p: e.p, ret: { base: 'void', ptr: 0, isConst: false, isStatic: false, isVolatile: false, rtc: false, ref: false }, name: 'lambda', params: e.params, body: e.body };
         const sym: FnSym = { kind: 'fn', decl, ret: T.void, params: e.params.map((p) => ({ t: this.paramType(p.ty, p.dims, p.p), ref: p.ty.ref })), slots: 0 };
         const savedLoop = this.loopDepth;
         const savedSwitch = this.switchDepth;
@@ -1271,8 +1257,6 @@ class Compiler {
     };
   }
 }
-
-// Helpers ------------------------------------------------------------------------
 
 function truthy(c: CE): (f: Frame) => boolean {
   const ev = c.ev;

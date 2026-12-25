@@ -137,5 +137,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lab-splitter-right::before, .lab-splitter-left::before { transition: none; }
+  .lab-grip::before { transition: none; }
 }

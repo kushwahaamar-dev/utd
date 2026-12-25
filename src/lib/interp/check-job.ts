@@ -26,7 +26,6 @@ export interface CheckRunOptions {
   budgetMs?: number;
 }
 
-/** Run the job's program on its world script and evaluate its checks. */
 export function runChecks(job: CheckJob, opts: CheckRunOptions = {}): CheckOutcome {
   const { checks, figure, ...run } = job;
   const trace = runHeadless({ ...run, onProgress: opts.onProgress, budgetMs: opts.budgetMs });
@@ -64,7 +63,6 @@ export function lessonJob(board: BoardContent, lesson: Lesson, source: string, v
   };
 }
 
-/** A practice task's check job for `source`. */
 export function taskJob(task: PracticeTask, source: string): CheckJob {
   return { board: task.board, variant: null, language: task.language, source, world: task.world, runMs: task.runMs, checks: task.checks };
 }

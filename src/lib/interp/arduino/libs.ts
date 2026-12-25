@@ -2,9 +2,8 @@ import { InterpError } from '../errors';
 import { Lcd1602, Mpu6050, Pca9685, Ssd1306 } from '../devices';
 import type { Gen } from '../exec';
 import type { BoardProfile } from '../profiles';
-import { hasPwm } from '../profiles';
 import type { ArduinoRt, Ref } from './interp';
-import { T, type CValue, type Ty, type TypeEnv } from './types';
+import type { CValue, Ty, TypeEnv } from './types';
 
 type Ret = string | ((ts: Ty[], env: TypeEnv) => Ty);
 
@@ -55,8 +54,6 @@ export function charsToString(a: unknown): string {
   }
   return s;
 }
-
-// Number formatting -------------------------------------------------------------
 
 /** Arduino Print::printFloat: round half up at `digits`, then print digit by digit. */
 export function printFloat(x: number, digits: number, f32: boolean): string {
@@ -126,7 +123,7 @@ export function cFormat(fmt: string, args: CValue[], types: Ty[]): string {
   let ai = 0;
   return fmt.replace(/%([-+ 0#]*)(\d+|\*)?(?:\.(\d+))?(hh|h|ll|l|z)?([diuxXocsfFeEgGp%])/g, (_m, flags: string, width: string | undefined, prec: string | undefined, _len, conv: string) => {
     if (conv === '%') return '%';
-    let w = width === '*' ? Number(args[ai++]) : width ? Number(width) : 0;
+    const w = width === '*' ? Number(args[ai++]) : width ? Number(width) : 0;
     const v = args[ai];
     const t = types[ai];
     ai++;
@@ -177,12 +174,9 @@ export function cFormat(fmt: string, args: CValue[], types: Ty[]): string {
         s = neg ? s[0] + s.slice(1).padStart(w - 1, '0') : s.padStart(w, '0');
       } else s = s.padStart(w);
     }
-    w = 0;
     return s;
   });
 }
-
-// Pins helpers --------------------------------------------------------------------
 
 function pinArg(rt: ArduinoRt, v: number, what = 'pin'): number {
   const n = Math.trunc(v);
@@ -214,8 +208,6 @@ function* sleepMs(rt: ArduinoRt, ms: number): Gen<void> {
 function serialObj() {
   return { baud: 0, timeout: 1000 };
 }
-
-// Builtin functions ----------------------------------------------------------------
 
 const num = (ts: Ty[], env: TypeEnv, i = 0) => (ts[i] ? env.promote(ts[i]) : env.int);
 const commonOf = (ts: Ty[], env: TypeEnv) => ts.reduce((a, b) => env.common(a, b), ts[0] ?? env.int);
@@ -621,8 +613,6 @@ function* pulseIn(rt: ArduinoRt, pin: number, level: number, timeout: number): G
   return Math.round(w.now - start) >>> 0;
 }
 
-// Constants --------------------------------------------------------------------
-
 const constCache = new WeakMap<BoardProfile, Record<string, { v: number; t: string }>>();
 
 export function CONSTANTS(p: BoardProfile): Record<string, { v: number; t: string }> {
@@ -653,8 +643,6 @@ export function CONSTANTS(p: BoardProfile): Record<string, { v: number; t: strin
   constCache.set(p, c);
   return c;
 }
-
-// Library classes ------------------------------------------------------------------
 
 const fmtArgs = (rt: ArduinoRt, a: CValue[], ts: Ty[]): string => {
   if (!a.length) return '';
@@ -838,7 +826,6 @@ interface Stepper {
   maxSpeed: number;
   accel: number;
   lastStepUs: number;
-  phase: number;
 }
 const FULL4 = [[1, 0, 1, 0], [0, 1, 1, 0], [0, 1, 0, 1], [1, 0, 0, 1]];
 function stepperOutputs(rt: ArduinoRt, s: Stepper): void {
@@ -882,7 +869,7 @@ const AccelStepperClass: LibClass = {
   headers: ['AccelStepper.h'],
   statics: { FUNCTION: 0, DRIVER: 1, FULL2WIRE: 2, FULL3WIRE: 3, FULL4WIRE: 4, HALF3WIRE: 6, HALF4WIRE: 8 },
   create: (rt, [type = 4, a = 2, b = 3, c = 4, d = 5]) => {
-    const s: Stepper = { type, pins: type === 1 ? [a, b] : [a, b, c, d], pos: 0, target: 0, speed: 0, maxSpeed: 1, accel: 1, lastStepUs: 0, phase: 0 };
+    const s: Stepper = { type, pins: type === 1 ? [a, b] : [a, b, c, d], pos: 0, target: 0, speed: 0, maxSpeed: 1, accel: 1, lastStepUs: 0 };
     // The real constructor calls enableOutputs(): every motor pin becomes an OUTPUT.
     s.pins.forEach((p) => rt.world.setMode(p, 'output'));
     return s;
@@ -1288,8 +1275,6 @@ function qtrCal(rt: ArduinoRt, s: { pins: number[]; min: number[]; max: number[]
   });
 }
 
-// Wi-Fi and a small web server --------------------------------------------------------
-
 const wifiStatusCode = (s: string) => ({ idle: 0, no_ssid: 1, connected: 3, wrong_password: 4, connecting: 6, disconnected: 6 })[s] ?? 0;
 
 const WiFiClass: LibClass = {
@@ -1436,5 +1421,3 @@ export const GLOBAL_OBJECTS: Record<string, { cls: string; headers: string[] | n
   WiFi: { cls: 'WiFiClass', headers: ['WiFi.h', 'ESP8266WiFi.h', 'WiFiS3.h'], boards: (p) => p.hasWifi },
   ESP: { cls: 'EspClass', headers: null, boards: isEsp },
 };
-
-export { T, hasPwm };

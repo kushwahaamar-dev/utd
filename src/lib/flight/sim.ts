@@ -606,7 +606,6 @@ function multirotorStep(s: SimState, dt: number) {
     if (!grounded) s.yaw += -(s.servo / c.tailServo.maxDeg) * c.yawRate * (m.rateScale ?? 1) * dt;
   } else if (!grounded) s.yaw += -yawCmd * c.yawRate * (m.rateScale ?? 1) * dt;
 
-  // throttle
   let cmd = 0;
   if (live) {
     if (m.throttle === "climb" || auto.climb !== null) {
@@ -667,7 +666,6 @@ function multirotorStep(s: SimState, dt: number) {
     s.roll += 45 * lossShare * dt;
   }
 
-  // forces
   const ceil = ceilingOf(s);
   const fade = s.p[2] > ceil - 3 ? Math.max(0, 1 - (s.p[2] - ceil + 3) / 3) : 1;
   s.thrust = f * tmax * kV * fade;
@@ -757,7 +755,6 @@ function wingStep(s: SimState, dt: number) {
       return;
     }
   }
-  // attitude
   if (rth || demo) {
     // home: circle the pad at 22 m; the demo: steer for the route's next point, then circle home
     const [hx, hy] = target ? [target.x, target.y] : s.course.pad;
@@ -795,7 +792,6 @@ function wingStep(s: SimState, dt: number) {
   } else if (s.airspeed > w.vstall + 3) s.stalled = false;
   s.roll = clamp(s.roll, -80, 80);
   s.pitch = clamp(s.pitch, -75, 75);
-  // coordinated turn
   s.yaw += ((G * Math.tan(clamp(s.roll, -69, 69) * DEG)) / Math.max(s.airspeed, 6)) * (dt / DEG);
   const kV = s.battery.empty ? 0 : voltageFactor(calc, s.battery.volt);
   const T = s.u * s.u * ((calc.motors * calc.thrustPerMotor) / 1000) * G * kV * (s.faults.propBackwards ? 0.4 : 1);
@@ -890,7 +886,6 @@ function worldChecks(s: SimState) {
   const c = s.craft, course = s.course;
   const prev: Vec3 = [s.p[0] - s.v[0] * STEP, s.p[1] - s.v[1] * STEP, s.p[2] - s.v[2] * STEP];
   const speed = Math.hypot(s.v[0], s.v[1], s.v[2]);
-  // take-off and landing
   if (!s.airborne && s.armed && s.p[2] > 0.3) {
     s.airborne = true;
     if (s.runStart === null && countsCheckpoints(s)) startRun(s);
@@ -919,7 +914,6 @@ function worldChecks(s: SimState) {
       s.v = [s.v[0] * -0.2, s.v[1] * -0.2, Math.min(0, s.v[2])];
     }
   }
-  // race gates
   if (countsGates(s) && !s.crashed) {
     const g = course.gates[s.gate];
     if (throughGate(g, prev, s.p)) {
@@ -948,7 +942,6 @@ function worldChecks(s: SimState) {
       s.gate = (s.gate + 1) % n;
     }
   }
-  // range checkpoints, or the goals of a mission
   if (countsCheckpoints(s) && !s.crashed) {
     const cp = course.checkpoints[s.checkpoint];
     if (passCheckpoint(cp, prev, s.p, speed)) {
@@ -972,7 +965,6 @@ function worldChecks(s: SimState) {
       }
     }
   }
-  // field edge and the soft ceiling
   const out = s.p[0] < -2 || s.p[1] < -2 || s.p[0] > course.field + 2 || s.p[1] > course.field + 2;
   if (c.class !== "wing") {
     if (out && !s.outside) emit(s, { type: "outOfField" });
@@ -1042,7 +1034,6 @@ function nextTarget(s: SimState): FlightFrame["next"] {
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
-/** The render state for the range page. */
 export function frameOf(s: SimState): FlightFrame {
   const w = windAt(s);
   return {

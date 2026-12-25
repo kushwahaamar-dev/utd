@@ -2550,7 +2550,6 @@ window.SL = window.SL || {};
   // each ESC sits on its arm; its outer end is where the phase wires start (WIRES from: 'arm', along .66)
   const escSpan = r => [r * .66 - 24, r * .66];
 
-  /* ---------- the craft's own bench checks: the tail servo sweep and the failsafe ---------- */
   const fresh = (() => { try { return /[?&]fresh=1(&|$)/.test(location.search); } catch (e) { return false; } })();
   const tri = st => st.tri || (st.tri = { t0: null, end: null, rev: false, done: !fresh });
   const SWEEP = 3.6;
@@ -2608,7 +2607,6 @@ window.SL = window.SL || {};
     else if (['strip', 'TAILSERVO', 'FC'].includes(why)) Object.assign(x, { t0: null, end: null, rev: false, done: false });
   };
 
-  /* ---------- pieces ---------- */
   // the tail mount is frame hardware: a hinge block on the boom end, the pin along the boom, and the 30 x 30 motor
   // plate, which rocks with the tail motor (the motor's own frame this frame, so the two never part)
   const tailFrame = ctx => SD.motorFrame(ctx.craft.motors[0], TAIL_Z);

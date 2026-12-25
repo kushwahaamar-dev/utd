@@ -71,8 +71,6 @@ export type RaceEvent =
   | { name: "RaceCancelled"; race: string; refundableLamports: bigint }
   | { name: "EntryRefunded"; race: string; player: string; lamports: bigint };
 
-/* ---------- PDAs ---------- */
-
 export function raceAddress(programId: PublicKey, raceId: bigint | number): PublicKey {
   return PublicKey.findProgramAddressSync([Buffer.from("race"), u64le(BigInt(raceId))], programId)[0];
 }
@@ -80,8 +78,6 @@ export function raceAddress(programId: PublicKey, raceId: bigint | number): Publ
 export function entryAddress(programId: PublicKey, race: PublicKey, player: PublicKey): PublicKey {
   return PublicKey.findProgramAddressSync([Buffer.from("entry"), race.toBuffer(), player.toBuffer()], programId)[0];
 }
-
-/* ---------- prize math ---------- */
 
 /**
  * Splits `pot` between 1 to 3 finishers by the 50/30/20 weights renormalised
@@ -95,13 +91,6 @@ export function splitPot(pot: bigint, finishers: number): bigint[] {
   out[0] = pot - out.reduce((a, b) => a + b, BigInt(0));
   return out;
 }
-
-/** Smallest entry fee the program accepts, given the rent-exempt minimum of an empty account. */
-export const minEntryLamports = (rentFloorEmpty: bigint | number) => BigInt(rentFloorEmpty) * BigInt(2);
-
-/* ---------- accounts ---------- */
-
-const hex = (bytes: Uint8Array) => Buffer.from(bytes).toString("hex");
 
 export const RACE_OFFSETS = { raceCreator: 40, entryRace: 8, entryPlayer: 40 } as const;
 export const RACE_ACCOUNT_SIZE = 8 + 354;
@@ -157,8 +146,6 @@ export function decodeEntry(address: string, data: Uint8Array): Entry | null {
     paid: r.bool(),
   };
 }
-
-/* ---------- instructions ---------- */
 
 const meta = (pubkey: PublicKey, isSigner: boolean, isWritable: boolean): AccountMeta => ({ pubkey, isSigner, isWritable });
 
@@ -264,8 +251,6 @@ export function refundEntryIx(programId: PublicKey, race: PublicKey, player: Pub
   });
 }
 
-/* ---------- events ---------- */
-
 /** Race events from a transaction's log lines ("Program data: <base64>"). */
 export function parseRaceEvents(logs: readonly string[]): RaceEvent[] {
   const events: RaceEvent[] = [];
@@ -313,8 +298,6 @@ function decodeRaceEvent(data: Buffer): RaceEvent | null {
   if ((r = body(data, D.EntryRefunded))) return { name: "EntryRefunded", race: r.pubkey(), player: r.pubkey(), lamports: r.u64() };
   return null;
 }
-
-/* ---------- reads ---------- */
 
 const tag = (discriminator: readonly number[]) => ({ memcmp: { offset: 0, bytes: bs58.encode(Uint8Array.from(discriminator)) } });
 

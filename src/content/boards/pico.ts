@@ -1,6 +1,7 @@
 // Raspberry Pi Pico family (Pico, Pico W, Pico 2, Pico 2 W). Facts: docs/facts/pico.md; figure: figures/boards/pico.js.
 // Text fields are keys into src/i18n/content/<lang>/boards/pico.json.
 import type { BoardContent, BoardPower, Check, Lesson, Mcu, PinCap, PinRow, Quiz } from '@/content/schema';
+import { lessonText } from './_helpers';
 
 // Default hardware functions per GPIO (RP2040 datasheet function table; the RP2350A maps GPIO 0-29 the same way).
 const SPI_SIG = ['RX', 'CSn', 'SCK', 'TX'];
@@ -200,13 +201,6 @@ void loop() {
 }
 `;
 
-const lessonText = (id: string, steps: number, hints: number, specs: number, features: string[]) => ({
-  title: `lessons.${id}.title`, lede: `lessons.${id}.lede`,
-  steps: Array.from({ length: steps }, (_, i) => `lessons.${id}.steps.${i + 1}`),
-  hints: Array.from({ length: hints }, (_, i) => `lessons.${id}.hints.${i + 1}`),
-  specs: Array.from({ length: specs }, (_, i) => ({ label: `lessons.${id}.specs.${i + 1}.label`, value: `lessons.${id}.specs.${i + 1}.value` })),
-  features: features.map((icon, i) => ({ icon, text: `lessons.${id}.features.${i + 1}` })),
-});
 const chk = (id: string, n: number) => `lessons.${id}.checks.${n}`;
 /** The lesson's end-of-lesson quiz; `answers` are the right option (0-2) of q1, q2, q3. */
 const quiz = (id: string, answers: [number, number, number]): Quiz => ({

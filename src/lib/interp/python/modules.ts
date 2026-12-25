@@ -59,11 +59,16 @@ export function installBuiltins(rt: PyRt): void {
     if (typeof x === 'string') {
       const s = x.trim().replace(/_/g, '');
       const bs = base === undefined ? 10 : Number(base);
-      const ok = bs === 16 ? /^[-+]?(0x)?[0-9a-f]+$/i : bs === 2 ? /^[-+]?(0b)?[01]+$/i : /^[-+]?\d+$/;
-      if (!ok.test(s)) throw pyErr('ValueError', `invalid literal for int() with base ${bs}: '${x}'`);
       const neg = s.startsWith('-');
-      const body = s.replace(/^[-+]/, '').replace(/^0[xb]/i, '');
-      const v = BigInt(bs === 10 ? body : (bs === 16 ? '0x' : '0b') + body);
+      let body = s.replace(/^[-+]/, '').toLowerCase();
+      const prefix = { 2: '0b', 8: '0o', 16: '0x' }[bs];
+      if (prefix && body.startsWith(prefix)) body = body.slice(2);
+      const digits = '0123456789abcdefghijklmnopqrstuvwxyz'.slice(0, bs);
+      if (!(bs >= 2 && bs <= 36) || !body || [...body].some((ch) => !digits.includes(ch))) {
+        throw pyErr('ValueError', `invalid literal for int() with base ${bs}: '${x}'`);
+      }
+      let v = 0n;
+      for (const ch of body) v = v * BigInt(bs) + BigInt(digits.indexOf(ch));
       return neg ? -v : v;
     }
     if (typeof x === 'number') {
@@ -103,18 +108,6 @@ export function installBuiltins(rt: PyRt): void {
   });
   b.set('min', minmax('min', '<'));
   b.set('max', minmax('max', '>'));
-  b.set('max', nat('max', (a, kw) => {
-    const items = a.length === 1 ? [...rt.iter(a[0])] : a;
-    if (!items.length) {
-      if (kw.default !== undefined) return kw.default;
-      throw pyErr('ValueError', 'max() arg is an empty sequence');
-    }
-    const key = kw.key;
-    const k = (v: PyValue) => (key ? rt.callSync(key, [v], {}, p()) : v);
-    let best = items[0];
-    for (const v of items.slice(1)) if (rt.compare('>', k(v), k(best), p())) best = v;
-    return best;
-  }));
   b.set('round', nat('round', ([x, nd]) => {
     if (isInt(x)) return toBig(x);
     const v = toNum(x);
@@ -169,7 +162,7 @@ export function installBuiltins(rt: PyRt): void {
   b.set('type', nat('type', ([v]) => (v instanceof PyInstance ? v.cls : b.get(typeName(v)) ?? null)));
   b.set('hex', nat('hex', ([x]) => (toBig(x) < 0n ? '-0x' + (-toBig(x)).toString(16) : '0x' + toBig(x).toString(16))));
   b.set('bin', nat('bin', ([x]) => (toBig(x) < 0n ? '-0b' + (-toBig(x)).toString(2) : '0b' + toBig(x).toString(2))));
-  b.set('oct', nat('oct', ([x]) => '0o' + toBig(x).toString(8)));
+  b.set('oct', nat('oct', ([x]) => (toBig(x) < 0n ? '-0o' + (-toBig(x)).toString(8) : '0o' + toBig(x).toString(8))));
   b.set('ord', nat('ord', ([c]) => BigInt(String(c).charCodeAt(0))));
   b.set('chr', nat('chr', ([n]) => String.fromCharCode(Number(toBig(n)))));
   b.set('divmod', nat('divmod', ([a, c]) => new PyTuple([rt.binop('//', a, c, p()), rt.binop('%', a, c, p())])));
@@ -404,10 +397,7 @@ export function installModules(rt: PyRt, onRos: (m: RosMessage) => void): void {
     installGpiozero(rt);
     installRos(rt, onRos);
     M.set('signal', () => mod('signal', { pause: natGen('pause', function* () { yield Infinity; return null; }) }));
-    const rpiGpio = () => {
-      if (prof.clockHz > 2e9) throw pyErr('ModuleNotFoundError', 'RPi.GPIO does not work on the Raspberry Pi 5 (its GPIO lives on the RP1 chip); use gpiozero');
-      return rt.importModule('RPi.GPIO', rt.line);
-    };
+    const rpiGpio = () => rt.importModule('RPi.GPIO', rt.line);
     M.set('RPi.GPIO', () => {
       if (prof.clockHz > 2e9) throw pyErr('ModuleNotFoundError', 'RPi.GPIO does not work on the Raspberry Pi 5 (its GPIO lives on the RP1 chip); use gpiozero');
       return makeRpiGpio(rt);
@@ -605,7 +595,7 @@ function installGpiozero(rt: PyRt): void {
         stopBlink(self.native.pin);
         const on = toNum(onT ?? kw.on_time ?? 1n) * 1e6;
         const off = toNum(offT ?? kw.off_time ?? 1n) * 1e6;
-        let left = n ?? kw.n;
+        const left = n ?? kw.n;
         let live = true;
         let count = left === undefined || left === null ? Infinity : Number(toBig(left));
         const step = (lit: boolean) => {
@@ -621,7 +611,6 @@ function installGpiozero(rt: PyRt): void {
         };
         step(true);
         blinkers.set(self.native.pin, () => (live = false));
-        left = null;
         return null;
       },
       close: (self) => { stopBlink(self.native.pin); used.delete(self.native.pin); return null; },
@@ -681,8 +670,6 @@ function installGpiozero(rt: PyRt): void {
       });
       return null;
     },
-    wait_for_press: () => null,
-    wait_for_release: () => null,
     close: (self) => { w.detachInterrupt(self.native.pin); used.delete(self.native.pin); return null; },
   }, {
     is_pressed: new PyProp((self) => (w.level(self.native.pin) === 0) === callbacks(self).pullUp),

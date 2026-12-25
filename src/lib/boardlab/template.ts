@@ -23,11 +23,6 @@ export function resolveText(source: string, text: (key: string) => string): stri
   return source.replace(TEXT_TOKEN, (_, key: string) => text(key.trim()));
 }
 
-/** The text keys a template uses, so the server can check them up front. */
-export function textKeys(source: string): string[] {
-  return [...source.matchAll(TEXT_TOKEN)].map((m) => m[1].trim());
-}
-
 function decimals(step: number): number {
   const s = String(step);
   const dot = s.indexOf('.');

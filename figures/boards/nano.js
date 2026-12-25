@@ -180,7 +180,7 @@ B.board({
     },
     i2c: {
       title: 'Talk to an MPU-6050 over I2C', breadboard: 'half',
-      // GY-521 breakout, header VCC GND SCL SDA XDA XCL AD0 INT in row i (drawn once a breadboard part 'mpu6050' exists)
+      // GY-521 breakout, header VCC GND SCL SDA XDA XCL AD0 INT in row i
       parts: [{ id: 'M1', part: 'mpu6050', holes: ['i3', 'i4', 'i5', 'i6', 'i7', 'i8', 'i9', 'i10'] }],
       wires: [
         { from: 'J2.4', to: 'j3', color: 'red' },

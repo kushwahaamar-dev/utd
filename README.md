@@ -137,7 +137,7 @@ turn on the rest:
 
 | Variable | Turns on |
 |---|---|
-| `NVIDIA_API_KEY` (or `NEMOTRON_BASE_URL`) | Nemotron for the agents, the lab partner and Build Night planning |
+| `NVIDIA_API_KEY` (or `NEMOTRON_BASE_URL`, plus `NEMOTRON_API_KEY` if that server needs a token) | Nemotron for the agents, the lab partner and Build Night planning |
 | `SERPAPI_KEY` | live prices, places, events, videos and datasheet answers |
 | `SOLANA_ISSUER_KEYPAIR`, `NEXT_PUBLIC_SOLANA_PROGRAM_ID` | credentials and prize races on devnet |
 

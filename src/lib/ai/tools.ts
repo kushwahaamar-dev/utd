@@ -157,8 +157,6 @@ export const partnerTools: readonly PartnerTool[] = definitions.map((tool) => ({
   parameters: parameters(argSchemas[tool.name]),
 }));
 
-export const PARTNER_TOOL_NAMES = partnerTools.map((tool) => tool.name);
-
 export function isPartnerTool(name: string): name is PartnerToolName {
   return Object.hasOwn(argSchemas, name);
 }

@@ -140,7 +140,6 @@ export function LobbyLede({ className }: { className?: string }) {
   return <p className={className}>{t(useAiOff() ? "lobby.ledePlain" : "lobby.lede")}</p>;
 }
 
-/** The /together lobby: start or join a room, Build Buddies and the Build Night planner. */
 export function Lobby({ items }: { items: LobbyItem[] }) {
   const t = useTogetherT()!;
   const titles = useMemo(() => new Map(items.map((item) => [`${item.lab}:${item.id}`, item.title])), [items]);

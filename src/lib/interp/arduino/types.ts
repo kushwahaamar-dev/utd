@@ -81,7 +81,6 @@ export class TypeEnv {
     if (t.k === 'bool') return this.int;
     const intBits = this.profile.intBits;
     if (t.k === 'int' && t.bits < intBits) return this.int;
-    if (t.k === 'int' && t.char) return { k: 'int', bits: t.bits, signed: t.signed };
     return t;
   }
 

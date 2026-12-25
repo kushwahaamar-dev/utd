@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
-import type { Race, RaceEvent } from "@/lib/solana/race";
+import type { Race } from "@/lib/solana/race";
 
 // Pure helpers that turn chain state into the arguments of the worker-only
-// SpacetimeDB reducers (worker_upsert_race, worker_race_entry_result).
+// SpacetimeDB reducers (worker_upsert_race).
 
 /** The 32-byte track hash of a course name. */
 export const trackHashOf = (course: string): Uint8Array => createHash("sha256").update(`course:${course}`, "utf8").digest();
@@ -34,14 +34,4 @@ export function upsertRaceArgs(race: Race): UpsertRaceArgs {
     closesAt: new Date(race.closesAt * 1000),
     status: mirrorStatus(race.status),
   };
-}
-
-export type EntryResultArgs = { wallet: string; verified: boolean; bestMs: number; resultSig: string | null; payoutLamports: bigint | null };
-
-/** What a chain event means for a race_entry row, for the ones that touch it. */
-export function entryResultFromEvent(event: RaceEvent, signature: string): EntryResultArgs | null {
-  if (event.name === "ResultSubmitted" && event.improved) {
-    return { wallet: event.player, verified: true, bestMs: event.lapMs, resultSig: signature, payoutLamports: null };
-  }
-  return null;
 }

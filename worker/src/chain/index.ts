@@ -36,4 +36,4 @@ export function watchProgram(onEvent: (e: ChainEvent) => void): Promise<() => Pr
 export { replayRecent, type ChainEvent } from "./watch";
 export { createChainClient, describeError, type ChainClient, type ChainJob, type ChainResult } from "./client";
 export { loadChainConfig, parseKeypair, type ChainConfig } from "./config";
-export { entryResultFromEvent, mirrorStatus, trackHashOf, upsertRaceArgs } from "./mirror";
+export { mirrorStatus, trackHashOf, upsertRaceArgs } from "./mirror";

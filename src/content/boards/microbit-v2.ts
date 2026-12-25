@@ -1,6 +1,7 @@
 // BBC micro:bit V2 (V2.21). Facts: docs/facts/microbit-v2.md; figure: figures/boards/microbit-v2.js.
 // Text fields are keys into src/i18n/content/<lang>/boards/microbit-v2.json.
-import type { BoardContent, Check, Lesson, Mcu, PinCap, PinRow, Quiz, WorldInput } from '@/content/schema';
+import type { BoardContent, Check, Lesson, Mcu, PinCap, PinRow, WorldInput } from '@/content/schema';
+import { chk, lessonText, quiz } from './_helpers';
 
 // The edge connector left to right, seen from the front: 25 positions, five of them the big rings (fact sheet section 4).
 type Io = { label: string; functions: string[]; caps: PinCap[]; note?: string };
@@ -139,22 +140,6 @@ while True:
         print("touches", touches, "temperature", temperature())
     sleep(20)
 `;
-
-const lessonText = (id: string, steps: number, hints: number, specs: number, features: string[]) => ({
-  title: `lessons.${id}.title`, lede: `lessons.${id}.lede`,
-  steps: Array.from({ length: steps }, (_, i) => `lessons.${id}.steps.${i + 1}`),
-  hints: Array.from({ length: hints }, (_, i) => `lessons.${id}.hints.${i + 1}`),
-  specs: Array.from({ length: specs }, (_, i) => ({ label: `lessons.${id}.specs.${i + 1}.label`, value: `lessons.${id}.specs.${i + 1}.value` })),
-  features: features.map((icon, i) => ({ icon, text: `lessons.${id}.features.${i + 1}` })),
-});
-const chk = (id: string, n: number) => `lessons.${id}.checks.${n}`;
-const quiz = (lesson: string, answers: [number, number, number]): Quiz => ({
-  id: `${lesson}-quiz`, afterStep: null,
-  questions: answers.map((answer, i) => {
-    const key = `lessons.${lesson}.quiz.q${i + 1}`;
-    return { id: `q${i + 1}`, q: `${key}.q`, options: [`${key}.options.1`, `${key}.options.2`, `${key}.options.3`], answer, why: `${key}.why` };
-  }),
-});
 
 // Buttons A and B have 10 k pull-ups on the board and read LOW when pressed; the runtime debounces them itself.
 const button = (id: string, pin: string, part: string, label: string): WorldInput => ({

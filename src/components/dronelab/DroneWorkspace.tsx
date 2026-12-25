@@ -29,7 +29,7 @@ import { BuildPanel } from "./BuildPanel";
 import { CliConsole } from "./CliConsole";
 import { CraftProgress } from "./CraftProgress";
 import { DesignPanel } from "./DesignPanel";
-import { KeyboardHelp } from "./KeyboardHelp";
+import { KeyboardHelp, typing } from "./KeyboardHelp";
 import { QuizPanel } from "./QuizPanel";
 import { TestsPanel } from "./TestsPanel";
 import { WiringPanel } from "./WiringPanel";
@@ -40,11 +40,6 @@ function sendTo(figure: FigureHandle, command: HostCommand) {
   if (command.type === "set") figure.send("set", { state: command.state });
   else if (command.type === "press")
     figure.send("press", { id: command.id, ...(command.choice ? { choice: command.choice } : {}) });
-}
-
-function typing(target: EventTarget | null): boolean {
-  const el = target as HTMLElement | null;
-  return !!el && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));
 }
 
 type Props = {

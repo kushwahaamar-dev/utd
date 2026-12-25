@@ -8,9 +8,6 @@ import { parsePython, type PExpr, type PParam, type PStmt } from './parser';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type PyValue = any;
 
-// Values ---------------------------------------------------------------------------
-// int → bigint, float → number, bool → boolean, None → null, str → string.
-
 export class PyList {
   constructor(public items: PyValue[]) {}
 }
@@ -126,8 +123,6 @@ function objId(o: object): number {
   return id;
 }
 
-// Scopes -------------------------------------------------------------------------------
-
 export class Scope {
   vars = new Map<string, PyValue>();
   constructor(
@@ -142,8 +137,6 @@ interface Frame {
   scope: Scope;
   ret: PyValue;
 }
-
-// Exceptions -------------------------------------------------------------------------
 
 const exc = (name: string, base: PyClass | null) => new PyClass(name, base ? [base] : [], new Map());
 export const BaseException = exc('BaseException', null);
@@ -164,8 +157,6 @@ export function pyErr(cls: string, msg: string): PyRaise {
   e.dict.set('args', new PyTuple([msg]));
   return new PyRaise(e);
 }
-
-// Conversions --------------------------------------------------------------------------
 
 export const isInt = (v: PyValue): v is bigint | boolean => typeof v === 'bigint' || typeof v === 'boolean';
 export const toBig = (v: PyValue): bigint => (typeof v === 'boolean' ? (v ? 1n : 0n) : (v as bigint));
@@ -222,11 +213,8 @@ function rangeLen(r: PyRange): number {
   return Math.max(0, n);
 }
 
-// Interpreter -------------------------------------------------------------------------------
-
 const MAX_DEPTH = 100;
 
-/** Python subset interpreter: generator-based statements on the shared virtual clock. */
 /** Where the names beginners forget to import come from. */
 const IMPORT_HINTS: Record<string, string> = {
   Pin: 'machine', PWM: 'machine', ADC: 'machine', I2C: 'machine', Timer: 'machine', UART: 'machine',
@@ -235,6 +223,7 @@ const IMPORT_HINTS: Record<string, string> = {
   Node: 'rclpy.node', Twist: 'geometry_msgs.msg', pause: 'signal',
 };
 
+/** Python subset interpreter: generator-based statements on the shared virtual clock. */
 export class PyRt extends Exec {
   readonly builtins = new Map<string, PyValue>();
   readonly modules = new Map<string, () => PyModule>();
@@ -244,7 +233,6 @@ export class PyRt extends Exec {
   depth = 0;
   /** Current line, for tracebacks. */
   line: SourcePos = { line: 0, col: 0 };
-  /** Called with a Python value to get its str() (used by print). */
   constructor(world: World, source: string, opUs: number) {
     super(world, opUs);
     this.body = parsePython(source);
@@ -271,8 +259,6 @@ export class PyRt extends Exec {
     return e;
   }
 
-  // Modules ----------------------------------------------------------------------------
-
   importModule(name: string, p: SourcePos): PyModule {
     const hit = this.loaded.get(name);
     if (hit) return hit;
@@ -281,15 +267,12 @@ export class PyRt extends Exec {
       const near = didYouMean(name, this.modules.keys());
       const r = pyErr('ImportError', `no module named '${name}'`);
       r.pos = p;
-      r.exc.dict.set('hint', near ? `did you mean '${near}'?` : undefined);
       throw near ? new InterpError('runtime', `ImportError: no module named '${name}'`, p, `did you mean '${near}'?`) : r;
     }
     const m = make();
     this.loaded.set(name, m);
     return m;
   }
-
-  // Statements ---------------------------------------------------------------------------
 
   *block(body: PStmt[], f: Frame): Gen<Sig> {
     for (const s of body) {
@@ -561,8 +544,6 @@ export class PyRt extends Exec {
     throw this.err('SyntaxError', 'cannot assign to this', t.p);
   }
 
-  // Functions ----------------------------------------------------------------------------
-
   private makeFunc(name: string, params: PParam[], body: PStmt[] | null, expr: PExpr | null, f: Frame): PyFunc {
     const defaults = params.map((p) => (p.def ? this.eval(p.def, f) : undefined));
     const locals = new Set<string>();
@@ -591,7 +572,7 @@ export class PyRt extends Exec {
       const scope = new Scope(fn.closure, fn.closure.globals ?? this.globals, fn);
       this.bindArgs(fn, args, kw, scope, p);
       if (++this.depth > MAX_DEPTH) {
-        this.depth = 0;
+        this.depth--;
         throw this.err('RecursionError', 'maximum recursion depth exceeded', p);
       }
       try {
@@ -644,8 +625,7 @@ export class PyRt extends Exec {
       else if (prm.name in kw) scope.vars.set(prm.name, kw[prm.name]);
       else if (fn.defaults[i] !== undefined) scope.vars.set(prm.name, fn.defaults[i]);
       else {
-        const shown = ps[0]?.name === 'self' ? i : i + 1;
-        throw this.err('TypeError', `${fn.name}() missing required argument '${prm.name}'${shown ? '' : ''}`, p);
+        throw this.err('TypeError', `${fn.name}() missing required argument '${prm.name}'`, p);
       }
     }
     if (ai < args.length) {
@@ -654,8 +634,6 @@ export class PyRt extends Exec {
     }
     for (const k of Object.keys(kw)) if (!ps.some((q) => q.name === k) && !ps.some((q) => q.star === '**')) throw this.err('TypeError', `${fn.name}() got an unexpected keyword argument '${k}'`, p);
   }
-
-  // Expressions ---------------------------------------------------------------------------
 
   /** Evaluate where a call may sleep (statement level): yields instead of blocking. */
   *evalG(e: PExpr, f: Frame): Gen<PyValue> {
@@ -882,8 +860,6 @@ export class PyRt extends Exec {
     throw this.err('TypeError', `'${typeName(v)}' object is not iterable`);
   }
 
-  // Attributes -----------------------------------------------------------------------------
-
   getAttr(o: PyValue, name: string, p: SourcePos, soft = false): PyValue {
     if (o instanceof PyModule) {
       if (o.dict.has(name)) return o.dict.get(name);
@@ -914,7 +890,6 @@ export class PyRt extends Exec {
     if (soft) return undefined;
     const near = o instanceof PyInstance ? didYouMean(name, [...o.dict.keys(), ...o.cls.mro.flatMap((c) => [...c.dict.keys()])]) : o instanceof PyModule ? didYouMean(name, o.dict.keys()) : undefined;
     const r = this.err('AttributeError', `'${o instanceof PyModule ? `module '${o.name}'` : typeName(o)}' object has no attribute '${name}'`.replace("'module '", "module '").replace("'' object", "' object"), p);
-    if (near) r.exc.dict.set('hint', `did you mean '${near}'?`);
     if (near) throw new InterpError('runtime', `AttributeError: ${typeName(o) === 'module' ? `module '${(o as PyModule).name}'` : `'${typeName(o)}' object`} has no attribute '${name}'`, p, `did you mean '${near}'?`);
     throw r;
   }
@@ -1026,8 +1001,6 @@ export class PyRt extends Exec {
     throw this.err('TypeError', `unsupported operand type for ${name.replace(/_/g, '')}: '${typeName(o)}'`, p);
   }
 
-  // Operators -------------------------------------------------------------------------------
-
   binop(op: string, a: PyValue, b: PyValue, p: SourcePos): PyValue {
     if (isInt(a) && isInt(b)) {
       const x = toBig(a);
@@ -1138,8 +1111,6 @@ export class PyRt extends Exec {
     }
     throw this.err('TypeError', `'<' not supported between instances of '${typeName(a)}' and '${typeName(b)}'`, p);
   }
-
-  // Text --------------------------------------------------------------------------------------
 
   str(v: PyValue): string {
     if (typeof v === 'string') return v;

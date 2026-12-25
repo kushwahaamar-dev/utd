@@ -3,7 +3,7 @@ import bs58 from "bs58";
 import { describe, expect, test } from "vitest";
 import { isDevnetUrl, loadChainConfig, parseKeypair } from "./config";
 import { describeError } from "./client";
-import { entryResultFromEvent, fallbackRunHash, mirrorStatus, trackHashOf, upsertRaceArgs } from "./mirror";
+import { fallbackRunHash, mirrorStatus, trackHashOf, upsertRaceArgs } from "./mirror";
 import { createRacePayload, issueCredentialPayload, parsePayload, settleRacePayload, submitResultPayload } from "./payloads";
 import { eventsFromLogs } from "./watch";
 import { RACE_DISCRIMINATORS, type Race } from "@/lib/solana/race";
@@ -74,11 +74,6 @@ describe("mirroring", () => {
   test("cancelled shows as closed; closes_at becomes a Date", () => {
     expect(mirrorStatus("cancelled")).toBe("closed");
     expect(upsertRaceArgs(race)).toEqual({ onchain: "R", entryLamports: BigInt(10), potLamports: BigInt(55), closesAt: new Date(1_800_000_000_000), status: "closed" });
-  });
-  test("only an improving ResultSubmitted updates an entry", () => {
-    const base = { name: "ResultSubmitted", race: "R", player: wallet, lapMs: 9000, runHash: hex, rank: 0 } as const;
-    expect(entryResultFromEvent({ ...base, improved: true }, "sig")).toMatchObject({ wallet, bestMs: 9000, verified: true, resultSig: "sig" });
-    expect(entryResultFromEvent({ ...base, improved: false }, "sig")).toBeNull();
   });
   test("hashes are stable 32-byte values", () => {
     expect(trackHashOf("neon-loop")).toHaveLength(32);

@@ -336,8 +336,6 @@ export class World {
     return Math.max(0, Math.min(max, Math.round((v / this.profile.adcVref) * max)));
   }
 
-  // Host inputs ---------------------------------------------------------------
-
   /** Drive a pin from outside (button, sensor output). null releases it. */
   drive(n: number, level: 0 | 1 | null): void {
     const p = this.pin(n);
@@ -401,8 +399,6 @@ export class World {
     this.irqs = this.irqs.filter((h) => h.pin !== n);
   }
 
-  // Serial --------------------------------------------------------------------
-
   print(text: string): void {
     if (!text) return;
     this.version++;
@@ -428,8 +424,6 @@ export class World {
     return this.serialIn ? this.serialIn.charCodeAt(0) : -1;
   }
 
-  // I²C -------------------------------------------------------------------------
-
   addDevice(dev: I2CDevice): void {
     this.i2c.set(dev.address, dev);
     dev.attach?.(this);
@@ -450,8 +444,6 @@ export class World {
     if (!d) return [];
     return d.read(n);
   }
-
-  // Wi-Fi -----------------------------------------------------------------------
 
   wifiConnect(ssid: string, password: string | null): void {
     const net = this.networks.find((x) => x.ssid === ssid);
@@ -506,8 +498,6 @@ export class World {
     for (const [k, v] of Object.entries(this.profile.aliases)) if (v === n && /^(A\d|D\d|GP\d|P\d|GPIO\d)/.test(k)) return k;
     return String(n);
   }
-
-  // Snapshot ------------------------------------------------------------------
 
   snapshot(): Snapshot {
     const pins: Record<number, PinView> = {};

@@ -1,7 +1,6 @@
 // Colorfigures look for the range: paper, ink, the five palettes, flat light/mid/dark tones and a
 // hand-inked wobble baked into the geometry (a live SVG filter on a moving scene costs 6 fps in WebKit).
 const INK = '#231e16';
-const SHADOW = '#41538f';
 const PALS = {
   mustard: { l: '#f4b829', m: '#d49c1f', d: '#4e4a18' },
   tomato: { l: '#ef6a4c', m: '#cf5038', d: '#4a2219' },
@@ -9,9 +8,6 @@ const PALS = {
   cobalt: { l: '#76a0e2', m: '#5a82c6', d: '#1c2948' },
   blush: { l: '#f3a6bb', m: '#d8869c', d: '#4b2430' },
 };
-const METAL = { l: '#eef0f0', m: '#c6ccce', d: '#8f989b' };
-const DARK = { l: '#55504a', m: '#3d3935', d: '#272421' };
-const CERAMIC = { l: '#fbfaf3', m: '#e3e0d2', d: '#bdb8a6' };
 
 const hex2rgb = (h) => {
   const v = h.replace('#', '');

@@ -5,8 +5,8 @@ import { z } from "zod";
  * Every server setting, parsed once. A missing or malformed
  * variable never throws: it falls back to its default (or stays unset) and the
  * feature that needs it reports false, so the static core keeps working with
- * no keys at all. `envIssues` names the variables that were set but invalid;
- * it never holds a value.
+ * no keys at all. `readEnv` also returns the names of the variables that were
+ * set but invalid, never their values.
  */
 
 const text = z.string().trim().min(1);
@@ -30,6 +30,7 @@ const keypair = z
 const schema = {
   NVIDIA_API_KEY: text.optional(),
   NEMOTRON_BASE_URL: url.optional(),
+  NEMOTRON_API_KEY: text.optional(),
   NEMOTRON_FAST_MODEL: text.default("nvidia/nemotron-3.5-lightning-30b-a3b"),
   NEMOTRON_PLANNER_MODEL: text.default("nvidia/nemotron-3-super-120b-a12b"),
   NEMOTRON_VISION_MODEL: text.default("nvidia/nemotron-3.5-super-vl-120b-a12b"),
@@ -94,5 +95,4 @@ export function featuresOf(e: Env): Features {
 const parsed = readEnv(process.env);
 
 export const env: Env = parsed.env;
-export const envIssues: readonly EnvName[] = Object.freeze(parsed.issues);
 export const features: Readonly<Features> = Object.freeze(featuresOf(env));

@@ -26,12 +26,6 @@ export async function getMessages<N extends Namespace>(locale: Locale, ns: N): P
   return (await loadNamespace(locale, ns)) as Messages[N];
 }
 
-/** Every namespace in one language, merged into one dictionary keyed by namespace. */
-export async function getDictionary(locale: Locale): Promise<Messages> {
-  const entries = await Promise.all(NAMESPACES.map(async (ns) => [ns, await loadNamespace(locale, ns)] as const));
-  return Object.fromEntries(entries) as Messages;
-}
-
 /** t() for one namespace: `const t = await getT(lang, "common"); t("notFound.title")`. */
 export async function getT<N extends Namespace>(locale: Locale, ns: N): Promise<Translate<Messages[N]>> {
   return createTranslator(locale, await getMessages(locale, ns), `${locale}/${ns}`);

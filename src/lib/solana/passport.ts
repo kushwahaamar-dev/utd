@@ -47,8 +47,6 @@ export type PassportEvent =
 
 const hex = (bytes: Uint8Array) => Buffer.from(bytes).toString("hex");
 
-/* ---------- PDAs ---------- */
-
 export function configAddress(programId: PublicKey): PublicKey {
   return PublicKey.findProgramAddressSync([Buffer.from("config")], programId)[0];
 }
@@ -69,8 +67,6 @@ export function bountyAddress(programId: PublicKey, sponsor: PublicKey, skillHas
     programId,
   )[0];
 }
-
-/* ---------- Borsh ---------- */
 
 export class Writer {
   private parts: Buffer[] = [];
@@ -140,8 +136,6 @@ export function body(data: Uint8Array, discriminator: readonly number[]): Reader
   return new Reader(buf.subarray(8));
 }
 
-/* ---------- accounts ---------- */
-
 export function decodeCredential(address: string, data: Uint8Array): Credential | null {
   const r = body(data, DISCRIMINATORS.Credential);
   if (!r) return null;
@@ -182,8 +176,6 @@ export function decodeConfigIssuer(data: Uint8Array): string | null {
 
 /** Offsets for getProgramAccounts memcmp filters (after the discriminator). */
 export const OFFSETS = { credentialLearner: 8, bountySponsor: 8, bountySkillHash: 40 } as const;
-
-/* ---------- instructions ---------- */
 
 const meta = (pubkey: PublicKey, isSigner: boolean, isWritable: boolean): AccountMeta => ({ pubkey, isSigner, isWritable });
 
@@ -260,8 +252,6 @@ export function cancelBountyIx(programId: PublicKey, bounty: PublicKey, sponsor:
     data: Buffer.from(DISCRIMINATORS.cancelBounty),
   });
 }
-
-/* ---------- events ---------- */
 
 /** Anchor events from a transaction's log lines ("Program data: <base64>"). */
 export function parseEvents(logs: readonly string[]): PassportEvent[] {

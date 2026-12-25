@@ -1,7 +1,6 @@
 import type { ComponentProps } from "react";
 import { cx } from "./cx";
 
-/** A key cap, e.g. <Kbd>Space</Kbd>. */
 export function Kbd({ className, ...rest }: ComponentProps<"kbd">) {
   return (
     <kbd

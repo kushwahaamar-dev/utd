@@ -20,8 +20,6 @@ import type { Offer, OffersGap, PartOffers } from "@/lib/search/types";
 import { SourcesList } from "./SourcesList";
 import { PanelSkeleton, StatusError, external, useFormat, type Format } from "./shared";
 
-/* ---------- the parts list ---------- */
-
 type Bom =
   | { status: "loading" }
   | { status: "missing" }
@@ -83,8 +81,6 @@ function useOffersAvailability(): "loading" | "ready" | "error" {
   return status === "connecting" ? "loading" : status === "offline" ? "error" : "ready";
 }
 
-/* ---------- live offers ---------- */
-
 type Prices = {
   key: string;
   offers: Map<string, PartOffers>;
@@ -139,8 +135,6 @@ function useOffers(lines: BomLine[] | null, enabled: boolean, itemKey: string) {
     refresh: () => setRound((r) => r + 1),
   };
 }
-
-/* ---------- pieces ---------- */
 
 const bestOf = (found: PartOffers | undefined): Offer | undefined => (found?.best !== undefined ? found.offers[found.best] : undefined);
 
@@ -236,8 +230,6 @@ function LineItem({ line, found, priced, catalogueOnly, t, f }: { line: BomLine;
     </li>
   );
 }
-
-/* ---------- optimiser ---------- */
 
 function slotLabel(design: DroneDesign, slot: Slot, option: string): string {
   const table = slot === "batt" ? design.batts : slot === "motor" ? design.motors : design.props;
@@ -421,8 +413,6 @@ function Optimiser({
     </section>
   );
 }
-
-/* ---------- the panel ---------- */
 
 /** "Build it for real": the item's parts with live offers, the cheapest total and, for drones, the budget optimiser. */
 export function RealBuildPanel({ lab, itemId, store }: LabDockProps) {
