@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import quad5 from "@/content/drones/quad5";
 import { flightCalc } from "@/lib/dronelab/fly";

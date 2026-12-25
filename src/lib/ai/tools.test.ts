@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, test, vi } from "vitest";
 import type { LabStore } from "@/components/dock/types";
 import type { FigureHandle } from "@/components/figure/protocol";

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import type { Offer } from "@/lib/search/types";
 import { normalizeText, rankOffers, significantTokens } from "./rank";

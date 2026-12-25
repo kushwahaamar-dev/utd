@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { initialState as boardInitial, type BoardLabState } from "@/lib/boardlab/store";
 import { quad5Fixture } from "@/lib/dronelab/__fixtures__/quad5";

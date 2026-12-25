@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it } from 'vitest';
 import en from '@/i18n/content/en/drones/swarm.json';
 import { runnableLines } from '@/components/dronelab/CliConsole';
@@ -88,20 +89,16 @@ describe('swarm firmware', () => {
     expect(code('hover')).toMatch(/MotionCommander\(scf, default_height=1\.0\)/);
     expect(code('show')).toMatch(/swarm\.reset_estimators\(\)/);
     expect(code('show')).toMatch(/hl\.go_to\(x \+ dx, y \+ dy, z, 0\.0, LEG\)/);
-    // the legacy commander ignores thrust until it sees a zero, and caps it at 60000
+    // the legacy commander ignores thrust until it sees a zero
     expect(code('stabilize').split('\n').find((l) => l.includes('send_setpoint'))).toMatch(/send_setpoint\(0, 0, 0, 0\)/);
-    expect(20000 + 19 * 800).toBeLessThan(60000);
     // names that are gone or wrong: the deprecated platform arming call, commander.enHighLevel, `relative=` on trajectories
     for (const s of swarm.firmware.snippets) expect(s.code, s.id).not.toMatch(/platform\.send_arming_request|enHighLevel|relative=True/);
   });
 
   it('lights the LEDs with real led.bitmask values: bit 7 on, then the LEDs it names', () => {
-    const LED = { BLUE_L: 1, GREEN_L: 2, RED_L: 4, GREEN_R: 8, RED_R: 16 };
-    expect(128 + LED.GREEN_R + LED.GREEN_L).toBe(138);
-    expect(128 + LED.RED_R + LED.RED_L).toBe(148);
-    expect(128 + LED.BLUE_L).toBe(129);
     const show = swarm.firmware.snippets.find((s) => s.id === 'show')!.code;
     const leds = [...show.matchAll(/\(([\d.]+), ([\d.]+), ([\d.]+), (\d+)\)/g)].map((m) => Number(m[4]));
+    // 138 = both green, 148 = both red, 129 = blue left
     expect(leds).toEqual([138, 148, 138, 148, 138, 129]);
   });
 });

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { snapshotAt, scriptLength } from "./mock";
 import { droneBuild } from "./scripts";

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { DroneDesign } from '../../content/schema';
 import catalogueData from './__fixtures__/catalogues.json';

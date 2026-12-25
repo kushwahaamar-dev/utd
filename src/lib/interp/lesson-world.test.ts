@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { DeviceModel, WorldEvent, WorldInput } from '@/content/schema';
 import { runHeadless } from './headless';

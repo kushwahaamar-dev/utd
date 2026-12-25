@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 import type { WorldModel } from '@/content/schema';
 import type { FigureHandle } from '@/components/figure/protocol';

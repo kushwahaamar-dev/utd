@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { LOCALES } from "@/i18n/config";
 import { messageKeys } from "@/i18n/translate";

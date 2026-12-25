@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it } from 'vitest';
 import en from '@/i18n/content/en/drones/octo.json';
 import { calc, designChecks, HOVER_THR_LIMIT } from '@/lib/drone/calc';

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import amazon from "./__fixtures__/amazon.docs.json";
 import ebay from "./__fixtures__/ebay.docs.json";

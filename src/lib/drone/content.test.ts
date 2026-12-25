@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { DRONE_IDS, type DroneId } from '../../content/ids';
 import { AVAILABLE, loadDrone } from '../../content/index.generated';

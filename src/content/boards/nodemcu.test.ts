@@ -1,3 +1,4 @@
+// @vitest-environment node
 // NodeMCU content: cross-checks against the figure file (one source per fact, shared ids must match) and runs
 // every lesson's code through the app's one check path (runHeadless + evaluateChecks) on its world script.
 import { readFileSync } from 'node:fs';

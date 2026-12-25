@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it } from 'vitest';
 import en from '@/i18n/content/en/drones/racer.json';
 import { calc, designChecks } from '@/lib/drone/calc';
