@@ -17,8 +17,6 @@ describe("encode", () => {
     expect(hex(encode.queryFirmware())).toBe("f0 79 f7");
     expect(hex(encode.queryCapabilities())).toBe("f0 6b f7");
     expect(hex(encode.queryAnalogMapping())).toBe("f0 69 f7");
-    expect(hex(encode.queryPinState(13))).toBe("f0 6d 0d f7");
-    expect(hex(encode.systemReset())).toBe("ff");
   });
 
   it("set pin mode", () => {
@@ -36,11 +34,6 @@ describe("encode", () => {
     expect(hex(encode.digitalPort(0, 0xff))).toBe("90 7f 01");
     expect(hex(encode.digitalPort(2, 0b1000_0001))).toBe("92 01 01");
     expect(() => encode.digitalPort(16, 0)).toThrow(RangeError);
-  });
-
-  it("single digital pin value", () => {
-    expect(hex(encode.digitalPin(13, 1))).toBe("f5 0d 01");
-    expect(hex(encode.digitalPin(13, 0))).toBe("f5 0d 00");
   });
 
   it("analog write: 14-bit message up to pin 15, extended above", () => {

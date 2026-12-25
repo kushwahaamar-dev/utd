@@ -16,8 +16,6 @@ import type {
 } from '@/lib/drone/calc';
 import type { BoardId, DroneId, ModuleId, PartId, RoboticsId } from './ids';
 
-/* ---------- shared ---------- */
-
 export type Locale = 'en' | 'es' | 'fr' | 'de' | 'zh' | 'hi';
 export type Lab = 'board' | 'robotics' | 'drone';
 
@@ -49,8 +47,6 @@ export type BridgeCommand =
   | { type: 'act'; name: string; data?: Record<string, unknown> }
   | { type: 'set'; state: Record<string, unknown> };
 
-/* ---------- figures ---------- */
-
 export type FigureKind = 'boards' | 'parts' | 'modules' | 'robotics' | 'drones' | 'flight';
 export type FigurePage = `/figures/${FigureKind}/${string}.html`;
 
@@ -81,8 +77,6 @@ export interface FigureRef {
   parts: FigurePart[];
   sheets: Sheet[];
 }
-
-/* ---------- boards ---------- */
 
 export type InterpTarget = 'avr' | 'renesas-ra4m1' | 'esp32' | 'esp32-s3' | 'esp8266' | 'rp2040' | 'rp2350' | 'stm32f4' | 'nrf52' | 'linux' | 'fpga';
 
@@ -271,8 +265,6 @@ export interface BuildStep {
   refusal?: TextKey;
 }
 
-/* ---------- code, circuits, runs and checks ---------- */
-
 /**
  * Starter code. Literal code with two token kinds:
  *  {{p:<paramId>}}  replaced by the param chip's current code text,
@@ -458,8 +450,6 @@ export interface BoardContent {
   overview: TextKey;
 }
 
-/* ---------- robotics ---------- */
-
 export interface QuizQuestion {
   id: string;
   q: TextKey;
@@ -543,8 +533,6 @@ export interface RoboticsContent {
   hint: TextKey;
   overview: TextKey;
 }
-
-/* ---------- drones ---------- */
 
 export type DroneClass =
   | 'freestyle' | 'whoop' | 'cinewhoop' | 'long-range' | 'racing' | 'gps-camera' | 'delivery' | 'agricultural'
@@ -843,5 +831,3 @@ export interface ItemMeta {
   /** Machine tags; their labels live in the lab's UI namespace under "tags.<tag>". */
   tags: string[];
 }
-
-export type AnyContent = BoardContent | RoboticsContent | DroneContent;
