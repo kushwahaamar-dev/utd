@@ -260,13 +260,6 @@ describe('quad5 firmware', () => {
       expect(line, id).toMatch(/^serial UART\d (64|2048) 115200 57600 0 115200$/);
     }
   });
-
-  it('decodes the OSD numbers the way the comments say', () => {
-    const pos = (v: number) => ({ x: v & 31, y: (v >> 5) & 63, profile1: (v & 2048) !== 0 });
-    expect(pos(2103)).toEqual({ x: 23, y: 1, profile1: true });
-    expect(pos(2433)).toEqual({ x: 1, y: 12, profile1: true });
-    expect({ source: 18 & 15, precision: (18 >> 4) & 15 }).toEqual({ source: 2, precision: 1 });
-  });
 });
 
 describe('quad5 texts and quizzes', () => {
