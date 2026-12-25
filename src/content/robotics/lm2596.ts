@@ -12,7 +12,6 @@
 
 import type { BuildStep, Check, FailureMode, FigurePart, PracticeTask, Quiz, RoboticsContent, StatusField } from '@/content/schema';
 
-/* ---------- the paper sum for each trimmer setting ---------- */
 const sum = (id: string, body: string) => `# {{t:modes.${id}.code.what}}
 VREF = 1.23        # {{t:modes.code.vref}}
 R1 = 330           # {{t:modes.code.r1}}
@@ -65,7 +64,6 @@ const modes: RoboticsContent['modes'] = [
     serial: notes('Vset = 1.23 x (1 + 2890 / 330) = 12.0 V, more than IN: OUT = IN - dropout'), title: 'modes.set12.title' },
 ];
 
-/* ---------- the figure's parts ---------- */
 const part = (id: string, short: string, role: FigurePart['role']): FigurePart =>
   ({ id, short, role, name: `parts.${id}.name`, what: `parts.${id}.what` });
 
@@ -79,7 +77,6 @@ const parts: FigurePart[] = [
   part('BATT', '7.4V LIPO', 'other'), part('MM', 'METER', 'other'), part('MOT', 'TT MOTOR', 'mechanical'),
 ];
 
-/* ---------- failures ---------- */
 const fault = (id: string, kind: FailureMode['kind'], trigger: FailureMode['trigger'], figureFault: string, effect: FailureMode['effect']): FailureMode => ({
   id, kind, trigger, figure: { type: 'set', state: { power: 'bench', fault: figureFault } }, effect,
   title: `faults.${id}.title`, symptom: `faults.${id}.symptom`, explanation: `faults.${id}.explanation`, fix: `faults.${id}.fix`,
@@ -102,7 +99,6 @@ const FAULTS: FailureMode[] = [
     { power: 'off', halts: true, damages: ['D1'] }),
 ];
 
-/* ---------- steps ---------- */
 const text = (id: string, refusal = true) =>
   ({ title: `steps.${id}.title`, body: `steps.${id}.body`, ...(refusal ? { refusal: `steps.${id}.refusal` } : {}) });
 // a trimmer setting is done once the screwdriver has reached it
@@ -140,7 +136,6 @@ const steps: BuildStep[] = [
   { id: 'exploded', kind: 'test', action: { type: 'set', state: { power: null, exploded: true } }, done: { exploded: true }, major: false, ...text('exploded') },
 ];
 
-/* ---------- status and current ---------- */
 const field = (id: string, key: string, format: StatusField['format']): StatusField => ({ id, key, format, label: `status.${id}` });
 
 const status: StatusField[] = [

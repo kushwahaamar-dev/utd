@@ -22,12 +22,10 @@ const livingRoom: DroneContent['courses'][number]['prims'] = [
   { type: 'box', x: 4.15, y: 4.2, w: 0.05, d: 0.05, h: 0.42, col: '#8e6236' },
   { type: 'box', x: 3.05, y: 4.8, w: 0.05, d: 0.05, h: 0.42, col: '#8e6236' },
   { type: 'box', x: 4.15, y: 4.8, w: 0.05, d: 0.05, h: 0.42, col: '#8e6236' },
-  // sofa along the north side: seat, back and arms
   { type: 'box', x: 4.5, y: 7.3, w: 2.2, d: 0.9, h: 0.45, col: '#5a82c6', solid: true, name: 'courses.prims.sofa' },
   { type: 'box', x: 4.5, y: 7.68, z: 0.45, w: 2.2, d: 0.16, h: 0.4, col: '#4a6fae' },
   { type: 'box', x: 3.32, y: 7.3, z: 0.45, w: 0.16, d: 0.9, h: 0.2, col: '#4a6fae' },
   { type: 'box', x: 5.68, y: 7.3, z: 0.45, w: 0.16, d: 0.9, h: 0.2, col: '#4a6fae' },
-  // TV stand and TV on the south wall
   { type: 'box', x: 4.5, y: 0.3, w: 1.6, d: 0.4, h: 0.5, col: '#7a5a3a', solid: true, name: 'courses.prims.tv' },
   { type: 'box', x: 4.5, y: 0.25, z: 0.5, w: 1.2, d: 0.08, h: 0.7, col: '#2c2926' },
   // dining table (1.4 x 0.9 m at 0.75 m) and two chairs at its east end, 0.75 m apart
@@ -43,7 +41,6 @@ const livingRoom: DroneContent['courses'][number]['prims'] = [
   // floor lamp: a 1.4 m pole and its shade
   { type: 'pole', x: 7.5, y: 7.2, h: 1.4, r: 0.02, col: '#3a3632' },
   { type: 'cyl', x: 7.5, y: 7.2, z: 1.4, r: 0.22, r1: 0.14, h: 0.25, col: '#f2c230', name: 'courses.prims.lamp' },
-  // bookshelf on the west wall and three houseplants
   { type: 'box', x: 0.4, y: 5.5, w: 0.35, d: 1.6, h: 1.9, col: '#9a7048', solid: true, name: 'courses.prims.shelf' },
   { type: 'tree', x: 1.0, y: 8.2, h: 0.9 },
   { type: 'tree', x: 8.4, y: 0.8, h: 1.1 },

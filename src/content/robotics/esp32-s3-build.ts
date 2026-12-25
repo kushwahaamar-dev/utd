@@ -172,7 +172,6 @@ const parts: FigurePart[] = [
     'R17', 'R18', 'R19', 'R24'].map((id) => part(id, id, 'passive')),
 ];
 
-/* ---------- practice tasks ---------- */
 // Omit over a union keeps only the shared keys; distribute it so each check kind keeps its own fields
 type OmitEach<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 const checks = (task: string, list: OmitEach<Check, 'label'>[]): Check[] =>

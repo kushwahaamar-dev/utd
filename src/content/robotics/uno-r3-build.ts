@@ -175,7 +175,6 @@ const steps: BuildStep[] = [
     major: false, ...text('blink', true) },
 ];
 
-/* ---------- status and current ---------- */
 const status: StatusField[] = [
   { id: 'status', key: 'status', format: 'running', label: 'status.status' },
   { id: 'powered', key: 'leds.ON', format: 'on-off', label: 'status.powered' },
@@ -203,7 +202,6 @@ const current: RoboticsContent['current'] = {
   ]),
 };
 
-/* ---------- practice tasks ---------- */
 type OmitEach<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 const checks = (task: string, list: OmitEach<Check, 'label'>[]): Check[] =>
   list.map((c, i) => ({ ...c, label: `tasks.${task}.checks.${i + 1}` }) as Check);

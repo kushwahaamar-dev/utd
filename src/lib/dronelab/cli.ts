@@ -191,7 +191,6 @@ export function createCliSession(emu: CliEmulator): CliSession {
   return { values: { ...emu.settings }, saved: { ...emu.settings }, extra: [], savedExtra: [], open: true, mode: null };
 }
 
-/** The banner the console shows before the first command. */
 export function cliBanner(emu: CliEmulator): CliLine[] {
   if (emu.kind === "betaflight-cli" || emu.kind === "inav-cli") return [{ kind: "out", text: BF_BANNER }];
   if (emu.kind === "cflib-python") return [{ kind: "out", text: "cf = scf.cf  # connected over Crazyradio" }];

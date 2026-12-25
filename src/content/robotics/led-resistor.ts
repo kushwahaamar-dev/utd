@@ -8,7 +8,6 @@ import type { BuildStep, Check, FailureMode, FigurePart, PracticeTask, Quiz, Rob
 // reports meas.MM1 (the meter), meas.D1 and meas.JP1, plus the build-step conditions state.tasks.low-in … last-in.
 // Facts: docs/facts/trainers.md (Fig. 02).
 
-/* ---------- jumper rows: the "math" panel for each one ---------- */
 const mathPanel = (id: string, ohms: string, result: string) => `# {{t:modes.${id}.code.what}}
 V_supply = 5.0     # {{t:math.supply}}
 V_F = 2.0          # {{t:math.vf}}

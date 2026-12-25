@@ -24,21 +24,17 @@ const coast: Pick<Course, 'field' | 'pad' | 'prims' | 'ground'> = {
     { type: 'cyl', x: 140, y: 30, z: 16, r: 1.6, h: 2.4, col: '#f4b829', kind: 'tower' },
     { type: 'cyl', x: 140, y: 30, z: 18.4, r: 2.1, h: 1.4, r1: 0.2, col: '#e2483d', kind: 'tower' },
     { type: 'box', x: 134, y: 26, w: 5, d: 4, h: 3, col: '#e7dfcf', kind: 'building' },
-    // the buoy, and a boat at anchor
     { type: 'cyl', x: 168, y: 110, r: 0.9, h: 1.6, r1: 0.3, col: '#e2483d', kind: 'obstacle' },
     { type: 'box', x: 186, y: 150, w: 7, d: 2.6, h: 1.4, yaw: 20, col: '#f4f1e8', kind: 'obstacle' },
-    // the radio mast on the hill, with its hut
     { type: 'pole', x: 110, y: 160, h: 30, r: 0.5, col: '#c6ccce', kind: 'tower' },
     { type: 'cyl', x: 110, y: 160, z: 30, r: 0.7, h: 1.2, r1: 0.1, col: '#e2483d', solid: false },
     { type: 'box', x: 116, y: 156, w: 4, d: 3, h: 2.6, col: '#b9c3cc', kind: 'building' },
-    // the village round its green, and the second pad on the green
     { type: 'flat', x: 60, y: 176, w: 20, d: 14, col: '#c4d6a4' },
     { type: 'flat', x: 60, y: 176, w: 4, d: 4, col: '#d4cfc4', label: 'H' },
     { type: 'house', x: 42, y: 186, w: 8, d: 6, h: 4, col: '#e7dfcf', roof: 2, roofCol: '#8d6b52' },
     { type: 'house', x: 78, y: 188, w: 7, d: 6, h: 4.5, col: '#f2d9b8', roof: 2, roofCol: '#a35d45' },
     { type: 'house', x: 40, y: 166, w: 6, d: 7, h: 3.6, yaw: 90, col: '#dfe6ea', roof: 1.8, roofCol: '#5d6f80' },
     { type: 'house', x: 80, y: 166, w: 7, d: 5, h: 4, col: '#e7dfcf', roof: 2, roofCol: '#8d6b52' },
-    // a barn by home, and trees along the field edges
     { type: 'house', x: 14, y: 62, w: 10, d: 7, h: 5, col: '#c4533f', roof: 2.4, roofCol: '#6b4a3a' },
     { type: 'tree', x: 8, y: 12, h: 9 },
     { type: 'tree', x: 52, y: 10, h: 10 },
