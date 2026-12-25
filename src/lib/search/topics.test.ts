@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { BOARD_IDS, DRONE_IDS, ROBOTICS_IDS } from "@/content/ids";
 import { cityOf, EVENT_TOPICS, videoQuery } from "./topics";

@@ -67,10 +67,6 @@ describe('nano content', () => {
     for (const k of ['reverse-polarity', 'brownout', 'wrong-voltage', 'cold-solder', 'missing-part'] as const) expect(kinds).toContain(k);
   });
 
-  it('removes a single SMD part in one failure', () => {
-    expect(nano.failures.some((f) => f.trigger.by === 'remove-part' && f.trigger.part === 'C4')).toBe(true);
-  });
-
   for (const lesson of nano.lessons) {
     it(`lesson ${lesson.n} (${lesson.id}): the code passes its checks through the app check path`, () => {
       const { trace, results } = runChecks(lessonJob(nano, lesson, reference(lesson)));

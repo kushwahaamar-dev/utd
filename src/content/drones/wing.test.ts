@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it } from 'vitest';
 import en from '@/i18n/content/en/drones/wing.json';
 import { calc, designChecks } from '@/lib/drone/calc';
@@ -107,7 +108,7 @@ describe('wing flight', () => {
   });
 });
 
-describe('wing craft tests in the figure', { timeout: 40000 }, () => {
+describe('wing craft tests in the figure', () => {
   let fig: Awaited<ReturnType<typeof openFigure>> | null = null;
   afterEach(() => {
     fig?.close();

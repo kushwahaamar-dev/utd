@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it } from 'vitest';
 import en from '@/i18n/content/en/drones/octo.json';
 import { calc, designChecks, HOVER_THR_LIMIT } from '@/lib/drone/calc';
@@ -180,7 +181,7 @@ describe('octo flight', () => {
   });
 });
 
-describe('octo craft tests in the figure', { timeout: 300000 }, () => {
+describe('octo craft tests in the figure', () => {
   let fig: Awaited<ReturnType<typeof openFigure>> | null = null;
   afterEach(() => {
     fig?.close();

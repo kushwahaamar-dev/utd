@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { Check } from '@/content/schema';
 import { evaluateChecks } from './checks';

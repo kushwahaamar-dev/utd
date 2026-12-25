@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { WorldInput, WorldModel } from '@/content/schema';
 import { runHeadless } from '../headless';

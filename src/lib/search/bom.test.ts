@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { BOARD_IDS, ROBOTICS, ROBOTICS_IDS } from "@/content/ids";
 import type { DroneDesign } from "@/content/schema";

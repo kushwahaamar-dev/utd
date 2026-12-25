@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { ParamChip } from '@/content/schema';
 import { applyChip, copyText, mapChips, normalizeParams, renderTemplate, resolveText, setParam } from './template';

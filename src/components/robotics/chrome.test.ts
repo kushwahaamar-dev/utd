@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, test } from "vitest";
 import esp32 from "@/content/robotics/esp32-s3-build";
 import ledResistor from "@/content/robotics/led-resistor";

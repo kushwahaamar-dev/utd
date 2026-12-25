@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { ParamChip } from '@/content/schema';
 import uno from '@/content/boards/uno-r3';

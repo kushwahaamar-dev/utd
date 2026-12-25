@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it } from 'vitest';
 import en from '@/i18n/content/en/drones/whoop.json';
 import { calc } from '@/lib/drone/calc';
@@ -71,7 +72,7 @@ describe('whoop flight', () => {
   });
 });
 
-describe('whoop craft tests in the figure', { timeout: 30000 }, () => {
+describe('whoop craft tests in the figure', () => {
   let fig: Awaited<ReturnType<typeof openFigure>> | null = null;
   afterEach(() => {
     fig?.close();

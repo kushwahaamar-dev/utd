@@ -1,3 +1,4 @@
+// @vitest-environment node
 // The micro:bit content against its figure file and the app's one check path: ids that must match, and every
 // lesson's code run on its scripted world through runHeadless + evaluateChecks.
 import { readFileSync } from 'node:fs';

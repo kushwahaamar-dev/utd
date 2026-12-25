@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import shopping from "./__fixtures__/google_shopping.docs.json";
 import { createSerpApi, SearchError, type SerpApiOptions } from "./serpapi";

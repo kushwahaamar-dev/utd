@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { BENCH_MAX_BYTES, applyChange, benchFacts, describeBench, renderBench } from "./bench";
 import { genericFacts, summarise } from "./bench/generic";

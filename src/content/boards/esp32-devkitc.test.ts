@@ -1,3 +1,4 @@
+// @vitest-environment node
 // ESP32-DevKitC content: data invariants, and every lesson's code run through the app's one check path
 // (runHeadless + evaluateChecks) on the lesson's world script; wrong code or a wrong world must fail.
 import { describe, expect, it } from 'vitest';

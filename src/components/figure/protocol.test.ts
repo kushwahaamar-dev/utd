@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { envelope, parseFigureMessage } from "./protocol";
 import { CommandQueue } from "./queue";

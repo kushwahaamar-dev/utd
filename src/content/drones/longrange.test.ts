@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it } from 'vitest';
 import en from '@/i18n/content/en/drones/longrange.json';
 import { calc } from '@/lib/drone/calc';
@@ -90,7 +91,7 @@ describe('longrange firmware and flight', () => {
   });
 });
 
-describe('longrange craft tests in the figure', { timeout: 40000 }, () => {
+describe('longrange craft tests in the figure', () => {
   let fig: Awaited<ReturnType<typeof openFigure>> | null = null;
   afterEach(() => {
     fig?.close();

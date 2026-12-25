@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { createRun, check } from '../run';
 import type { BoardId } from '../profiles';

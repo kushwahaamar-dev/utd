@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { createRun, check, type RunOptions } from '../run';
 import type { RosMessage } from './modules';

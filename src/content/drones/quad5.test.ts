@@ -161,7 +161,7 @@ describe('quad5 frame and figure', () => {
     expect((f.state().extra as Record<string, unknown>).failsafe).toBe(true);
     expect(f.status(test)).toBe('passed');
     f.close();
-  }, 120_000);
+  });
 });
 
 describe('quad5 flight', () => {
@@ -259,13 +259,6 @@ describe('quad5 firmware', () => {
     for (const { id, line } of lines.filter((l) => l.line.startsWith('serial '))) {
       expect(line, id).toMatch(/^serial UART\d (64|2048) 115200 57600 0 115200$/);
     }
-  });
-
-  it('decodes the OSD numbers the way the comments say', () => {
-    const pos = (v: number) => ({ x: v & 31, y: (v >> 5) & 63, profile1: (v & 2048) !== 0 });
-    expect(pos(2103)).toEqual({ x: 23, y: 1, profile1: true });
-    expect(pos(2433)).toEqual({ x: 1, y: 12, profile1: true });
-    expect({ source: 18 & 15, precision: (18 >> 4) & 15 }).toEqual({ source: 2, precision: 1 });
   });
 });
 

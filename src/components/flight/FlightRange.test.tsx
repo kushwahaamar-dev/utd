@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { I18nProvider } from "@/i18n/client";
@@ -27,7 +27,11 @@ beforeEach(() => {
   vi.stubGlobal("cancelAnimationFrame", (h: number) => clearTimeout(h));
   vi.stubGlobal("matchMedia", (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} }));
 });
-afterEach(() => vi.unstubAllGlobals());
+// Unmount first: a frame still queued on the stubbed timer must be cancelled while the stub exists.
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 function setup(course: Course = bando, extra: Partial<Parameters<typeof FlightRange>[0]> = {}) {
   const events: FlightEvent[] = [];

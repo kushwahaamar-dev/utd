@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { LabStore } from "@/components/dock/types";
 import { genericFacts } from "./bench/generic";
