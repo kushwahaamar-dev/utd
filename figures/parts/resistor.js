@@ -7,7 +7,8 @@ const B = SL.bench, T = B.T;
 const BAND = ['#2a2623', '#8a5a34', '#e2483d', '#f08a2b', '#f2c230', '#43b05c', '#3e86d9', '#8c4bd1', '#9a958c', '#f6f3ea'];
 const GOLD = '#d4a93c', SILVER = '#c9cfd1';
 B.resBands = ohms => {
-  const v = Math.max(.1, +ohms || 0), e = Math.floor(Math.log10(v) + 1e-9) - 1, sig = Math.round(v / Math.pow(10, e));
+  let v = Math.max(.1, +ohms || 0), e = Math.floor(Math.log10(v) + 1e-9) - 1, sig = Math.round(v / Math.pow(10, e));
+  if (sig >= 100) { sig = 10; e++; }
   const d1 = Math.floor(sig / 10) % 10, d2 = sig % 10, mult = e === -1 ? GOLD : e === -2 ? SILVER : BAND[Math.max(0, Math.min(9, e))];
   return [BAND[d1], BAND[d2], mult, GOLD];
 };

@@ -49,9 +49,10 @@ function model(st){
   const beep = run && st.mode === 'approach' && beepOf(cm, t);
   const vcc = (ev.rails && ev.rails.VCC) || 0;
   let status = 'Unpowered';
-  if (st.power && ev.status === 'no-power') status = faults.includes('short:VCC:GND') ? 'Short on VCC: the Nano\'s USB fuse trips' : 'No power: set out the Nano';
-  else if (st.power && ev.status === 'fault') status = 'Fault: unplug and repair';
-  else if (st.power && !run) status = ev.why || 'Powered, nothing running';
+  if (!st.power) status = 'Unpowered';
+  else if (ev.status === 'no-power') status = faults.includes('short:VCC:GND') ? 'Short on VCC: the Nano\'s USB fuse trips' : 'No power: set out the Nano';
+  else if (ev.status === 'fault') status = 'Fault: unplug and repair';
+  else if (!run) status = ev.why || 'Powered, nothing running';
   else if (vcc < 4.5) status = ['VCC at {v} V: the burst is too weak, no echo', { v: vcc.toFixed(1) }];
   else if (!B.isSet('R')) status = 'No receiver: the burst goes out, nothing hears it';
   else if (faults.includes('cold:J1.3')) status = cm == null ? 'Echo lost at the cold joint' : ['{cm} cm, when the Echo joint makes contact', { cm: cm.toFixed(1) }];
