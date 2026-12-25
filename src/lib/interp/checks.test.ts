@@ -39,6 +39,11 @@ describe("checks on a trace", () => {
     expect(evaluateCheck({ kind: "code", must: [], mustNot: ["millis"], label }, trace, { source: code, board: "nano" }).ok).toBe(false);
   });
 
+  test("code check keeps text after a # inside a string", () => {
+    const code = 'Serial.println("Item #1"); delay(10);\n#ifdef X\n#endif';
+    expect(evaluateCheck({ kind: "code", must: ["delay(", "#ifdef"], label }, trace, { source: code, board: "nano" }).ok).toBe(true);
+  });
+
   test("pin levels, pwm, servo and tone at a time", () => {
     expect(evaluateCheck({ kind: "pin-level", pin: "D13", level: 1, atMs: 700, label }, trace, { source: "", board: "nano" }).ok).toBe(true);
     expect(evaluateCheck({ kind: "pin-level", pin: "D13", level: 0, atMs: 900, label }, trace, { source: "", board: "nano" }).ok).toBe(true);

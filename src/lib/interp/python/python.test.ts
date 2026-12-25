@@ -396,4 +396,18 @@ r.close()
     expect(errors).toEqual([]);
     expect(out()).toMatch(/^192\.168\.4\.\d+\n\d{3}\n$/);
   });
+
+  it('int() with other bases, oct() of negatives, CRLF continuation, stray elif', () => {
+    const a = boot("print(int('17', 8), int('z', 36), oct(-8))", 'pico');
+    advance(a.run, 100);
+    expect(a.errors).toEqual([]);
+    expect(a.out()).toBe('15 35 -0o10\n');
+    const b = boot('x = 1 + \\\r\n 2\nprint(x)\n', 'pico');
+    advance(b.run, 100);
+    expect(b.errors).toEqual([]);
+    expect(b.out()).toBe('3\n');
+    const c = boot('x = 1\nelif x == 1:\n    print(1)\n', 'pico');
+    advance(c.run, 100);
+    expect(c.errors.length).toBe(1);
+  });
 });

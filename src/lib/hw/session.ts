@@ -23,6 +23,7 @@ export type SessionSnapshot = {
 const IDLE_FRAME: SimFrame = Object.freeze({ boardId: null, running: false, pins: Object.freeze({}), inputs: Object.freeze([]), inputsReady: true });
 
 export class TwinSession {
+  private choosing = false;
   private snap: SessionSnapshot = { phase: "idle", error: null, known: [], board: null, bridge: null, options: { drive: true, sense: true } };
   private readonly listeners = new Set<() => void>();
   private sim: TwinSim | null = null;
@@ -71,18 +72,21 @@ export class TwinSession {
    * nothing is awaited before requestPort().
    */
   async connect(port?: SerialPortLike): Promise<void> {
-    if (this.snap.phase !== "idle") return;
+    if (this.snap.phase !== "idle" || this.choosing) return;
     const serial = this.serial();
     if (!serial) return;
     this.commit({ error: null });
     let chosen = port;
     if (!chosen) {
+      this.choosing = true;
       try {
         chosen = await serial.requestPort({ filters: BOARD_VENDOR_IDS.map((usbVendorId) => ({ usbVendorId })) });
       } catch (error) {
         // NotFoundError: the learner closed the chooser without picking a board.
         if (errorName(error) !== "NotFoundError") this.commit({ error: errorName(error) === "SecurityError" ? "denied" : "failed" });
         return;
+      } finally {
+        this.choosing = false;
       }
     }
     this.commit({ phase: "connecting", error: null });

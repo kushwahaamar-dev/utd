@@ -59,11 +59,16 @@ export function installBuiltins(rt: PyRt): void {
     if (typeof x === 'string') {
       const s = x.trim().replace(/_/g, '');
       const bs = base === undefined ? 10 : Number(base);
-      const ok = bs === 16 ? /^[-+]?(0x)?[0-9a-f]+$/i : bs === 2 ? /^[-+]?(0b)?[01]+$/i : /^[-+]?\d+$/;
-      if (!ok.test(s)) throw pyErr('ValueError', `invalid literal for int() with base ${bs}: '${x}'`);
       const neg = s.startsWith('-');
-      const body = s.replace(/^[-+]/, '').replace(/^0[xb]/i, '');
-      const v = BigInt(bs === 10 ? body : (bs === 16 ? '0x' : '0b') + body);
+      let body = s.replace(/^[-+]/, '').toLowerCase();
+      const prefix = { 2: '0b', 8: '0o', 16: '0x' }[bs];
+      if (prefix && body.startsWith(prefix)) body = body.slice(2);
+      const digits = '0123456789abcdefghijklmnopqrstuvwxyz'.slice(0, bs);
+      if (!(bs >= 2 && bs <= 36) || !body || [...body].some((ch) => !digits.includes(ch))) {
+        throw pyErr('ValueError', `invalid literal for int() with base ${bs}: '${x}'`);
+      }
+      let v = 0n;
+      for (const ch of body) v = v * BigInt(bs) + BigInt(digits.indexOf(ch));
       return neg ? -v : v;
     }
     if (typeof x === 'number') {
@@ -157,7 +162,7 @@ export function installBuiltins(rt: PyRt): void {
   b.set('type', nat('type', ([v]) => (v instanceof PyInstance ? v.cls : b.get(typeName(v)) ?? null)));
   b.set('hex', nat('hex', ([x]) => (toBig(x) < 0n ? '-0x' + (-toBig(x)).toString(16) : '0x' + toBig(x).toString(16))));
   b.set('bin', nat('bin', ([x]) => (toBig(x) < 0n ? '-0b' + (-toBig(x)).toString(2) : '0b' + toBig(x).toString(2))));
-  b.set('oct', nat('oct', ([x]) => '0o' + toBig(x).toString(8)));
+  b.set('oct', nat('oct', ([x]) => (toBig(x) < 0n ? '-0o' + (-toBig(x)).toString(8) : '0o' + toBig(x).toString(8))));
   b.set('ord', nat('ord', ([c]) => BigInt(String(c).charCodeAt(0))));
   b.set('chr', nat('chr', ([n]) => String.fromCharCode(Number(toBig(n)))));
   b.set('divmod', nat('divmod', ([a, c]) => new PyTuple([rt.binop('//', a, c, p()), rt.binop('%', a, c, p())])));

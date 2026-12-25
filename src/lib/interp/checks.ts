@@ -73,7 +73,10 @@ export function codeOnly(source: string): string {
   return source
     .replace(/\/\*[\s\S]*?\*\//g, ' ')
     .replace(/(^|[^:])\/\/[^\n]*/g, '$1 ')
-    .replace(/(^|\s)#(?!\s*(?:include|define|if|endif|else|pragma)\b)[^\n]*/g, '$1 ');
+    .replace(
+      /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(^|\s)#(?!\s*(?:include|define|ifdef|ifndef|if|endif|else|elif|undef|pragma)\b)[^\n]*/g,
+      (_, str, ws) => str ?? ws + ' ',
+    );
 }
 
 function serialMatches(text: string, match: string, regex: boolean): boolean {
