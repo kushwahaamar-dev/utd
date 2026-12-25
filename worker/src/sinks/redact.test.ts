@@ -11,6 +11,12 @@ describe("redact", () => {
     expect(out.match(/\[redacted\]/g)!.length).toBeGreaterThanOrEqual(4);
   });
 
+  it("keeps serialized JSON parseable", () => {
+    const bytes = Array.from({ length: 64 }, (_, i) => i * 3);
+    const out = redact(JSON.stringify({ api_key: "abcdefghijklmnop1234", keypair: bytes, ok: 1 }));
+    expect(JSON.parse(out)).toEqual({ api_key: "[redacted]", keypair: "[redacted]", ok: 1 });
+  });
+
   it("leaves ordinary tool output alone", () => {
     const text = JSON.stringify({ thrust_to_weight: 4.2, parts: ["frame", "motor"], pda: "short" });
     expect(redact(text)).toBe(text);

@@ -95,6 +95,7 @@ describe("bench store", () => {
     store.dispatch({ type: "quiz/check" });
     store.dispatch({ type: "quiz/next" });
     expect(store.getState().quiz.result).toEqual({ score: 1, total: 2 });
+    store.dispatch({ type: "quiz/next" });
     expect(effects).toEqual([{ kind: "quiz", key: "robotics:led-resistor:quiz:after-solder", score: 1, total: 2 }]);
     store.dispatch({ type: "quiz/close" });
     expect(store.getState().quiz.open).toBeNull();

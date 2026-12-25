@@ -572,7 +572,7 @@ export class PyRt extends Exec {
       const scope = new Scope(fn.closure, fn.closure.globals ?? this.globals, fn);
       this.bindArgs(fn, args, kw, scope, p);
       if (++this.depth > MAX_DEPTH) {
-        this.depth = 0;
+        this.depth--;
         throw this.err('RecursionError', 'maximum recursion depth exceeded', p);
       }
       try {

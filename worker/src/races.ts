@@ -92,7 +92,10 @@ export async function startRaceMirror(conn: Conn, log: (line: string) => void): 
     void handle(e).catch((error) => log(`race mirror: ${e.event.name} ${e.signature.slice(0, 8)}: ${error instanceof Error ? error.message : error}`));
 
   const { config } = chainClient();
-  const replayed = await replayRecent(connection, config.programId, safely, { limit: 200 }).catch(() => 0);
+  const replayed = await replayRecent(connection, config.programId, safely, { limit: 200 }).catch((error) => {
+    log(`race mirror: replay failed: ${error instanceof Error ? error.message : error}`);
+    return 0;
+  });
   const stop = await watchProgram(safely);
   log(`race mirror on: ${replayed} past events replayed`);
   return stop;

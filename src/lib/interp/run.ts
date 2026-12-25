@@ -329,8 +329,8 @@ class RunImpl implements Run {
 
   input(pin: number | string, level: number | boolean | null): void {
     const v = level === null ? null : typeof level === 'boolean' ? (level ? 1 : 0) : level;
-    this.inputs.set(pin, v);
     this.applyInput(pin, v);
+    this.inputs.set(pin, v);
   }
 
   analog(pin: number | string, volts: number | null): void {

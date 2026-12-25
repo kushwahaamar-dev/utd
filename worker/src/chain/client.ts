@@ -42,6 +42,12 @@ export type ChainClient = {
 
 const MAX_BOUNTIES = 6;
 const SETTLE_RETRIES = 6;
+
+class NeverEntered extends Error {
+  constructor() {
+    super("the player never entered this race on-chain");
+  }
+}
 const SETTLE_RETRY_MS = 3000;
 const sha256 = (text: string) => createHash("sha256").update(text, "utf8").digest();
 
@@ -116,7 +122,7 @@ export function createChainClient(
 
   async function submitOne(address: string, player: string, bestMs: number, runHash: Uint8Array): Promise<string | null> {
     const info = await connection.getAccountInfo(entryAddress(programId, new PublicKey(address), new PublicKey(player)));
-    if (!info) throw new Error("the player never entered this race on-chain");
+    if (!info) throw new NeverEntered();
     const entry = decodeEntry("", info.data);
     if (entry && entry.lapMs > 0 && entry.lapMs <= bestMs) return null;
     return send(
@@ -158,7 +164,12 @@ export function createChainClient(
     const finishers = p.ranking.filter((r) => r.bestMs != null).sort((a, b) => a.bestMs! - b.bestMs!);
     for (const r of finishers.slice(0, 3)) {
       const runHash = r.runHash ? hexToBytes(r.runHash) : fallbackRunHash(r.wallet, r.bestMs!, r.lapId);
-      await submitOne(p.onchain, r.wallet, r.bestMs!, runHash);
+      try {
+        await submitOne(p.onchain, r.wallet, r.bestMs!, runHash);
+      } catch (error) {
+        // A ranked wallet that never joined cannot place; it must not block everyone else's payout.
+        if (!(error instanceof NeverEntered)) throw error;
+      }
     }
 
     const fresh = (await loadRace(p.onchain)) ?? checked.race;

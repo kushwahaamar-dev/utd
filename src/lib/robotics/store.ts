@@ -247,7 +247,7 @@ export function reduceBench(setup: BenchSetup, state: BenchState, action: BenchA
 
     case "quiz/next": {
       const quiz = bench.quizzes.find((q) => q.id === state.quiz.open);
-      if (!quiz || !state.quiz.checked) return [state, effects];
+      if (!quiz || !state.quiz.checked || state.quiz.result) return [state, effects];
       if (state.quiz.index + 1 < quiz.questions.length) {
         return [{ ...state, quiz: { ...state.quiz, index: state.quiz.index + 1, checked: false } }, effects];
       }

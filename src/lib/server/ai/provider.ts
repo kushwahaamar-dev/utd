@@ -119,7 +119,7 @@ function chatTargets(role: ModelRole | undefined): Target[] {
   const out: Target[] = [];
   const model = modelFor(role);
   if (env.NEMOTRON_BASE_URL) {
-    out.push({ provider: "nemotron", base: env.NEMOTRON_BASE_URL, key: env.NVIDIA_API_KEY ?? "EMPTY", model, selfHosted: true });
+    out.push({ provider: "nemotron", base: env.NEMOTRON_BASE_URL, key: env.NEMOTRON_API_KEY ?? "EMPTY", model, selfHosted: true });
   }
   if (env.NVIDIA_API_KEY) out.push({ provider: "nemotron", base: NVIDIA_BASE, key: env.NVIDIA_API_KEY, model, selfHosted: false });
   return out;

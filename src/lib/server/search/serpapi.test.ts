@@ -70,6 +70,18 @@ describe("search()", () => {
     expect(calls).toHaveLength(1);
   });
 
+  it("keeps a shared request alive when the first caller hangs up", async () => {
+    const { fn, calls } = fakeFetch(ok({ organic_results: [] }));
+    const serp = client(fn);
+    const first = new AbortController();
+    const a = serp.search("google", { q: "a" }, first.signal);
+    const b = serp.search("google", { q: "a" });
+    first.abort();
+    await expect(a).rejects.toMatchObject({ code: "upstream_timeout" });
+    await expect(b).resolves.toEqual({ organic_results: [] });
+    expect(calls).toHaveLength(1);
+  });
+
   it("stops at the budget but keeps serving cached searches", async () => {
     const { fn, calls } = fakeFetch(ok({ organic_results: [] }));
     const serp = client(fn, { budget: 2 });

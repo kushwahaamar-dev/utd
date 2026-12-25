@@ -30,6 +30,7 @@ const keypair = z
 const schema = {
   NVIDIA_API_KEY: text.optional(),
   NEMOTRON_BASE_URL: url.optional(),
+  NEMOTRON_API_KEY: text.optional(),
   NEMOTRON_FAST_MODEL: text.default("nvidia/nemotron-3.5-lightning-30b-a3b"),
   NEMOTRON_PLANNER_MODEL: text.default("nvidia/nemotron-3-super-120b-a12b"),
   NEMOTRON_VISION_MODEL: text.default("nvidia/nemotron-3.5-super-vl-120b-a12b"),

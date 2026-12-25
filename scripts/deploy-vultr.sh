@@ -86,7 +86,7 @@ rsync -az --delete -e "$RSH" \
   else
     printf 'STDB_URI=wss://maincloud.spacetimedb.com\nSTDB_PUBLIC_URI=wss://maincloud.spacetimedb.com\n'
   fi
-  for name in NVIDIA_API_KEY NEMOTRON_BASE_URL NEMOTRON_FAST_MODEL NEMOTRON_PLANNER_MODEL NEMOTRON_VISION_MODEL \
+  for name in NVIDIA_API_KEY NEMOTRON_BASE_URL NEMOTRON_API_KEY NEMOTRON_FAST_MODEL NEMOTRON_PLANNER_MODEL NEMOTRON_VISION_MODEL \
     SERPAPI_KEY WORKER_SECRET SOLANA_ISSUER_KEYPAIR SOLANA_RPC_URL NEXT_PUBLIC_SOLANA_PROGRAM_ID; do
     value="${!name:-$(env_local "$name")}"
     [[ -z "$value" ]] || printf '%s=%s\n' "$name" "$value"
