@@ -19,7 +19,6 @@ B.part('resistor', {
   tag: p => p.id + ' · ' + B.ohmsText(p.ohms),
   draw(ctx){
     const [a, b] = ctx.legs, z = 2.6, d = [b[0] - a[0], b[1] - a[1]], len = Math.hypot(...d) || 1, u = d.map(v => v / len);
-    const e0 = [a[0] + u[0] * 1, a[1] + u[1] * 1, a[2] + z], e1 = [b[0] - u[0] * 1, b[1] - u[1] * 1, b[2] + z];
     const bl = Math.min(6.3, len - 2.6), c0 = [(a[0] + b[0]) / 2 - u[0] * bl / 2, (a[1] + b[1]) / 2 - u[1] * bl / 2, a[2] + z], c1 = [(a[0] + b[0]) / 2 + u[0] * bl / 2, (a[1] + b[1]) / 2 + u[1] * bl / 2, a[2] + z];
     let s = rod(a, [a[0], a[1], a[2] + z - .3], .22, B.M.tin, toneI, .45) + rod([a[0], a[1], a[2] + z - .3], c0, .22, B.M.tin, toneI, .45)
       + rod(b, [b[0], b[1], b[2] + z - .3], .22, B.M.tin, toneI, .45) + rod([b[0], b[1], b[2] + z - .3], c1, .22, B.M.tin, toneI, .45);
@@ -29,7 +28,6 @@ B.part('resistor', {
       s += rod(p0, p1, 1.2, matOf(col), toneI, .3); });
     const lo = [Math.min(a[0], b[0]) - 1.3, Math.min(a[1], b[1]) - 1.3, a[2]], hi = [Math.max(a[0], b[0]) + 1.3, Math.max(a[1], b[1]) + 1.3, a[2] + z + 1.3];
     ctx.put([lo, hi], s);
-    void e0; void e1;
   },
 });
 })();

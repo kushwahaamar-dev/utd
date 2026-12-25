@@ -98,7 +98,6 @@ function PartnerChat({ lab, itemId, store, figure, t, locale, log, voice, image 
   const [draft, setDraft] = useState("");
   const [view, setView] = useState<"chat" | "story">("chat");
   const transcript = useRef<HTMLDivElement>(null);
-  const input = useRef<HTMLTextAreaElement>(null);
   const pinned = useRef(true);
 
   // The latest figure and room, read when a tool runs (a reply can outlive a render).
@@ -302,7 +301,6 @@ function PartnerChat({ lab, itemId, store, figure, t, locale, log, voice, image 
                 </label>
                 <textarea
                   id={`${lab}-${itemId}-ask`}
-                  ref={input}
                   rows={1}
                   value={draft}
                   maxLength={2000}

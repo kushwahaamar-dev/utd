@@ -29,8 +29,8 @@ const RATIO = 567424 / 8910, FULL = 32 * RATIO, HALF = 64 * RATIO;          // 6
 const MAXRATE = { full: 510, half: 1000, wave: 400 };                        // steps/s before it stalls (approximate)
 const SEQ = { O: 0, OY: 1, Y: 2, PY: 3, P: 4, BP: 5, B: 6, BO: 7 };
 // energised wires → half-step field index 0..7, or null (no torque: nothing on, or both ends of one winding)
-const field = c => { const on = ['B', 'O', 'P', 'Y'].filter(w => c[w]); const key = on.slice().sort().join('');
-  const k2 = { O: 'O', OY: 'OY', Y: 'Y', PY: 'PY', P: 'P', BP: 'BP', B: 'B', BO: 'BO' }[key]; return k2 != null ? SEQ[k2] : null; };
+const field = c => { const on = ['B', 'O', 'P', 'Y'].filter(w => c[w]);
+  const k2 = SEQ[on.slice().sort().join('')]; return k2 != null ? k2 : null; };
 const COLS = { B: '#3e86d9', P: '#f29ab0', Y: '#f2c230', O: '#f08a2b', R: '#e2483d' };
 const CAN = { l: '#e9ecec', m: '#bcc3c5', d: '#7f888b' }, COVER = { l: '#6f9fe0', m: '#4f7fc4', d: '#30558c' }, WOOD = { l: '#e3c79a', m: '#c9a874', d: '#8f7449' };
 const COPPER = { l: '#f0a46b', m: '#d4834a', d: '#8f5226' }, GEAR = { l: '#f4efe2', m: '#ddd5c2', d: '#a89f88' };
