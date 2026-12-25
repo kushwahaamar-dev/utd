@@ -17,6 +17,12 @@ describe("redact", () => {
     expect(JSON.parse(out)).toEqual({ api_key: "[redacted]", keypair: "[redacted]", ok: 1 });
   });
 
+  it("keeps JSON parseable when the key bytes sit inside a string value", () => {
+    const bytes = Array.from({ length: 64 }, (_, i) => i * 3);
+    const out = redact(JSON.stringify({ output: "wallet file: " + JSON.stringify(bytes) }));
+    expect(JSON.parse(out)).toEqual({ output: "wallet file: [redacted]" });
+  });
+
   it("leaves ordinary tool output alone", () => {
     const text = JSON.stringify({ thrust_to_weight: 4.2, parts: ["frame", "motor"], pda: "short" });
     expect(redact(text)).toBe(text);

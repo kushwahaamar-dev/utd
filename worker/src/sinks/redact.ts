@@ -10,12 +10,24 @@ const PATTERNS: RegExp[] = [
   /(?<=\b(?:api[_-]?key|secret|token|password)\b["'\s:=]+)[A-Za-z0-9._~+/=-]{12,}/gi,
 ];
 
-// a Solana secret key as a JSON array of 64 bytes; a string keeps the surrounding JSON valid
+// a Solana secret key as a JSON array of 64 bytes
 const SECRET_KEY_BYTES = /\[\s*(?:\d{1,3}\s*,\s*){63}\d{1,3}\s*\]/g;
+
+// true when offset sits between an opening and closing double quote
+function insideJsonString(text: string, offset: number): boolean {
+  let inside = false;
+  for (let i = 0; i < offset; i++) {
+    if (text[i] === "\\") i++;
+    else if (text[i] === '"') inside = !inside;
+  }
+  return inside;
+}
 
 export function redact(text: string): string {
   let out = text;
   for (const pattern of PATTERNS) out = out.replace(pattern, "[redacted]");
-  out = out.replace(SECRET_KEY_BYTES, '"[redacted]"');
+  out = out.replace(SECRET_KEY_BYTES, (match, offset: number, whole: string) =>
+    insideJsonString(whole, offset) ? "[redacted]" : '"[redacted]"',
+  );
   return out;
 }
