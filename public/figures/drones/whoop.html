@@ -2731,8 +2731,6 @@ window.SL = window.SL || {};
     return out;
   };
 
-  const passes = (api, id) => { if (typeof api.pass === 'function') api.pass(id); };
-
   SL.drone.define({
     id: 'whoop', fig: '02', title: 'Tiny Whoop 65 mm', palette: 'mint',
     mat: 108, height: 70, explode: 5.8, log: 'betaflight', arrowZ: 8,
@@ -2842,7 +2840,7 @@ window.SL = window.SL || {};
         if (!st || !st.plugged || st.fault) return api.say('Plug in a battery: the receiver runs on the AIO', 2200, 'buzz');
         api.log('$ receiver tab: CRSF on UART3, 4 sticks + AUX1-AUX3 move');
         api.say('Bound: sticks move roll, pitch, yaw and throttle; AUX1 arms, AUX2 picks Angle, AUX3 turtle', 3200, 'ding');
-        passes(api, 'rxtest');
+        api.pass('rxtest');
       } },
       { id: 'failsafe', label: 'Failsafe test', onClick: api => {
         const st = api.st;
@@ -2851,7 +2849,7 @@ window.SL = window.SL || {};
         if (!st || !st.plugged || st.fault) return api.say('Plug in a battery: the receiver runs on the AIO', 2200, 'buzz');
         api.log('$ radio off: RXLOSS, failsafe stage 2: DROP');
         api.say('Radio off: the OSD shows RXLOSS and the motors stop (DROP). Right for a 25 g indoor whoop', 3200, 'ding');
-        passes(api, 'failsafe');
+        api.pass('failsafe');
       } },
     ],
     wiring: {

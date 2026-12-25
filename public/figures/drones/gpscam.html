@@ -2568,7 +2568,6 @@ window.SL = window.SL || {};
     return -20;
   }
 
-  /* ---------- pieces ---------- */
   const gear = () => {
     const out = [];
     for (const s of [-1, 1]){
@@ -2703,7 +2702,6 @@ window.SL = window.SL || {};
     return out;
   };
 
-  /* ---------- craft buttons: the ArduPilot bench checks ---------- */
   function start(api, kind, dur, sayEnd, sound){
     const st = api.st, x = extra(st);
     x.run = kind; x.runT0 = st.t; x.runEnd = st.t + dur;

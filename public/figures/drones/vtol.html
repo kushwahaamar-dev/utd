@@ -2580,7 +2580,6 @@ window.SL = window.SL || {};
     return u0 === 0 ? [...top, ...bot.slice(0, -1)] : [...top, ...bot];
   }
   const panel = (y0, y1, u0, u1, m) => loft(section(y0, u0, u1), section(y1, u0, u1), m);
-  // a point on the wing's top skin
   const skin = (x, y) => [x, y, topZ((LE - x) / C)];
 
   // what the checks show on their pills, in one table the figure-string collector reads (pillAt passes text on to CF_T)

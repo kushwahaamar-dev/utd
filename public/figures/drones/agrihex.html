@@ -2556,7 +2556,6 @@ window.SL = window.SL || {};
   };
   const flow = (ctx, kind, pts) => ctx.flows.push({ kind, pts: pts.map(p => Wp(...p)) });
 
-  /* ---------- the craft's own bench checks: pump, RTK and GPS yaw, pre-arm ---------- */
   // A check is passed when its run has finished and the parts it ran on are still the same fitted parts the same
   // way round (taking a part off, re-seating it or turning it makes a fresh part object or orientation).
   const fresh = (() => { try { return /[?&]fresh=1(&|$)/.test(location.search); } catch (e) { return false; } })();
@@ -2650,7 +2649,6 @@ window.SL = window.SL || {};
     };
   }
 
-  /* ---------- drawings ---------- */
   function frame(ctx){
     const out = [];
     out.push(gg.plate(SD.rrect(480, 420, 30), HUB0, HUB1 - HUB0, 'carbon'));
