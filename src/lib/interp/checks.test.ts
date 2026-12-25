@@ -41,7 +41,7 @@ describe("checks on a trace", () => {
 
   test("code check keeps text after a # inside a string", () => {
     const code = 'Serial.println("Item #1"); delay(10);\n#ifdef X\n#endif';
-    expect(evaluateCheck({ kind: "code", must: ["delay(", "#ifdef"], label }, trace, { source: code, board: "nano" }).ok).toBe(true);
+    expect(evaluateCheck({ kind: "code", must: ["delay(", "#ifdef"], mustNot: [], label }, trace, { source: code, board: "nano" }).ok).toBe(true);
   });
 
   test("pin levels, pwm, servo and tone at a time", () => {

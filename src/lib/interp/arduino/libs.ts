@@ -123,7 +123,7 @@ export function cFormat(fmt: string, args: CValue[], types: Ty[]): string {
   let ai = 0;
   return fmt.replace(/%([-+ 0#]*)(\d+|\*)?(?:\.(\d+))?(hh|h|ll|l|z)?([diuxXocsfFeEgGp%])/g, (_m, flags: string, width: string | undefined, prec: string | undefined, _len, conv: string) => {
     if (conv === '%') return '%';
-    let w = width === '*' ? Number(args[ai++]) : width ? Number(width) : 0;
+    const w = width === '*' ? Number(args[ai++]) : width ? Number(width) : 0;
     const v = args[ai];
     const t = types[ai];
     ai++;
