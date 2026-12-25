@@ -39,7 +39,6 @@ export function PresenceCursors({ className }: { className?: string }) {
     });
   }, [onCursor]);
 
-  // Drop pointers that went quiet.
   useEffect(() => {
     if (Object.keys(seen).length === 0) return;
     const timer = setTimeout(() => {

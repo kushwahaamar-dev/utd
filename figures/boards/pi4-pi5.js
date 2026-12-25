@@ -240,7 +240,6 @@ const TASKS = [
   { id: 'card-in', check: st => !!(st.placed.CARD && st.placed.CARD.sold) },
 ];
 
-/* ---------- the two boards ---------- */
 const VAR = {
   pi5: { pi5: true, name: 'Raspberry Pi 5', sub: 'BCM2712, four Cortex-A76 cores at 2.4 GHz, RP1 for every port, 5 V 5 A over USB-C PD, 3.3 V GPIO' },
   pi4: { pi5: false, name: 'Raspberry Pi 4 Model B', sub: 'BCM2711, four Cortex-A72 cores at 1.8 GHz, VL805 USB 3 controller, 5 V 3 A over USB-C, 3.3 V GPIO' },

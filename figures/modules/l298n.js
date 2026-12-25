@@ -63,7 +63,6 @@ const model = st => {
 };
 B.l298n = { model, bridge, level, drop, VBAT, IRUN, RM, RSA };
 
-/* ---------- kinds ---------- */
 const BLUE = B.mat('#2f6fc4'), SINK = B.mat('#34322f'), PLASTIC = B.M.blackPl;
 
 // U1: the Multiwatt15 package standing in front of its heatsink; legs staggered into the board in two rows

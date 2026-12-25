@@ -82,7 +82,6 @@ B.part('potentiometer', {
       if (hot && !burnt){ const [X, Y] = P(...F.W(wx * r, cb + wy * r, z)); x += `<circle cx="${f(X)}" cy="${f(Y)}" r="5" fill="#f08a2b" opacity=".45"/>`; }
       s += `<g opacity="${f(Math.min(1, k * 1.4))}">${x}</g>`;
     }
-    // body, bushing, knob
     let body = F.slab(-4.9, cb - 4.9, 4.9, cb + 4.9, 0, zb - .35, burnt ? matOf('#3f3a3a') : hot ? matOf('#c0504a') : BLUE, .7);
     body += F.slab(-4.6, cb - 4.6, 4.6, cb + 4.6, zb - .35, zb, B.M.steel, .45);                    // the metal cover that holds the bushing
     const c = F.W(0, cb, zb), kc = F.W(0, cb, zk0);

@@ -155,8 +155,7 @@ B.board({
   /* One circuit per lesson (key = lesson id in src/content/boards/uno-r3.ts). Circuit part ids never reuse a board
      designator (the board has its own R1, D1, L...), so selecting RES1 cannot light up the board's R1. Nets with more
      than one header pin are named by pin id so the wire leaves the header the lesson shows: IOH.4 = GND beside D13,
-     IOH.5 = D13, IOH.7 = D11, POWER.4 = 3V3, POWER.5 = 5V, POWER.6 / POWER.7 = GND. The ULN2003 driver has no
-     breadboard part yet, so the stepper circuit leaves its four signal wires out. */
+     IOH.5 = D13, IOH.7 = D11, POWER.4 = 3V3, POWER.5 = 5V, POWER.6 / POWER.7 = GND. */
   circuit: 'blink',
   circuits: {
     blink: {

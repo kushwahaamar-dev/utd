@@ -29,7 +29,6 @@ const r1 = v => Math.round(v * 10) / 10;
 // the same stutter the engine gives a cold joint: on and off in bursts, deterministic in time
 const coldOpen = t => { const k = Math.floor(t * 3.3), x = Math.sin((k + 1) * 12.9898 + 41 * 78.233) * 43758.5453; return x - Math.floor(x) < .42; };
 
-/* ---------- circuits ---------- */
 const DRIVE = [
   { id: 'LED1', part: 'led', color: 'green', holes: ['c3', 'c2'] },
   { id: 'R2', part: 'resistor', ohms: 1000, holes: ['b3', 'b7'] },
@@ -53,7 +52,6 @@ const POWER_WIRES = [{ from: 'J1.4', to: 'T-3', color: 'black' }];   // the comm
 const BENCH = [...DRIVE, ...MOTOR, ...POWER], BENCH_WIRES = [...DRIVE_WIRES, ...MOTOR_WIRES, ...POWER_WIRES];
 const STAGE = { 'stage-drive': 1, 'stage-motor': 2, bench: 3, 'speed-knob': 3, 'toggle-button': 3 };
 
-/* ---------- the bench model ---------- */
 const FAULT_IDS = ['no-flyback', 'flyback-reversed', 'tip120-reversed', 'no-ground', 'no-base-resistor', 'motor-on-pin',
   'battery-reversed', 'li-ion-cells', 'cold:M1', 'stall'];
 const off = { state: 'off', i_mA: 0 };

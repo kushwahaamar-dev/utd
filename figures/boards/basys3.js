@@ -36,8 +36,6 @@ const INPUTS = [...N16.map(n => 'SW' + n), ...BUTTONS.map(b => b[0])];
 const pmodPins = j => [`${j}1`, `${j}2`, `${j}3`, `${j}4`, 'GND', '3V3', `${j}7`, `${j}8`, `${j}9`, `${j}10`, 'GND', '3V3'];
 const PMOD_LABELS = ['1', '2', '3', '4', 'GND', '3V3', '7', '8', '9', '10', 'GND', '3V3'];
 
-/* ---------- the parts the library lacks ---------- */
-
 // DISP1: four digits behind one charcoal face on a white body, digit 3 leftmost. Each segment lights from its net
 // DIG<d>_<seg>. A multiplexed digit is lit about a quarter of the time and looks fully lit, so a quarter draws at full
 // brightness. Q1 and Q2 are two dual PNP transistors, one per digit anode; which digits each drives is not
@@ -147,8 +145,6 @@ B.kind('basys3-caps', { group: 'smd', size: p => p.size, h: .5,
   },
 });
 
-/* ---------- what the switches and buttons say ---------- */
-
 // A cold joint on a switch leaves its FPGA pin floating (the switch feeds it through 10 K, there is no pull): noise.
 const noise = t => { const k = Math.floor(t * 6), x = Math.sin(k * 12.9898 + 4.1) * 43758.5453; return x - Math.floor(x) < .5 ? 1 : 0; };
 const level = (st, id) => st.faults.includes('cold:' + id) ? noise(st.t) : (st.ctl[id] ? 1 : 0);
@@ -164,8 +160,6 @@ const syncFromHost = st => {
     if (!st.faults.includes('cold:' + id)) st.ctl[id] = v > .5 ? 1 : 0;
   }
 };
-
-/* ---------- the built-in designs ---------- */
 
 // In flash from the factory: each switch lights the LED above it, the display counts 0-9 on all four digits once a
 // second, BTNU, BTNL, BTNR and BTND each blank one digit (Digilent does not say which: here left to right), BTNC
@@ -183,7 +177,6 @@ const gpioDemo = (st, t) => {
 const anyButton = st => BUTTONS.some(([id]) => level(st, id));
 const switches = st => N16.reduce((v, i) => v | (level(st, 'SW' + i) << i), 0);
 
-/* ---------- copper for the see-through flow ---------- */
 const VBUS_RUN = [[31.7, 66.4], [31.7, 63.6], [14.6, 63.6], [12.0, 63.96]];
 const VU_RUN = [[12.0, 66.5], [16.6, 66.5], [16.6, 44.0], [18.0, 42.5]];
 const V3_RUN = [[20.0, 40.5], [21.4, 34.5], [50.0, 35.8], [56.0, 40.0]];
@@ -217,7 +210,6 @@ B.board({
   ],
   traces: [VBUS_RUN, VU_RUN, V3_RUN, LD0_RUN, SW0_RUN, SEG_RUN],
   parts: [
-    // the FPGA and its neighbours
     { id: 'IC7', kind: 'bga', name: 'Artix-7 FPGA XC7A35T (your design becomes its wiring)', short: 'FPGA', at: [61.0, 42.0], size: [10, 10], h: 1.2,
       label: 'XILINX|ARTIX-7|XC7A35T|1C' },
     // C45-C103 ring IC7; the fact sheet has no per-capacitor positions, so these stand for the ring
@@ -230,7 +222,6 @@ B.board({
     { id: 'DISP1', kind: 'basys3-seg7', name: '4-digit 7-segment display (common anode, the digits take turns)', short: 'DISPLAY', at: [33.0, 26.4] },
     { id: 'Q1', kind: 'soic', name: 'Dual PNP transistor Q1: switches two digit anodes', short: 'Q1', at: [24.6, 19.6], size: [2.9, 1.6], n: 3, h: 1, side: 'bottom' },
     { id: 'Q2', kind: 'soic', name: 'Dual PNP transistor Q2: switches the other two digit anodes', short: 'Q2', at: [41.4, 19.6], size: [2.9, 1.6], n: 3, h: 1, side: 'bottom' },
-    // the student's I/O
     ...N16.map(n => ({ id: 'SW' + n, kind: 'basys3-slide', name: `Slide switch SW${n} (sw[${n}], pin ${SW_PIN[n]}; up = 1)`, short: 'SW' + n, at: [swX(n), 8.8],
       control: { type: 'slide', action: 'input', net: 'SW' + n, positions: ['OFF', 'ON'] } })),
     ...N16.map(n => ({ id: 'LD' + n, kind: 'led', name: `Green LED LD${n} (led[${n}], pin ${LD_PIN[n]}; 1 = on)`, short: 'LD' + n, at: [ldX(n), 17.7], rot: 90, size: [1.95, 1.15], h: .35,
@@ -257,7 +248,6 @@ B.board({
     { id: 'L2', kind: 'inductor', name: '2.2 µH inductor L2 (3.3 V)', short: 'L2', at: [24.5, 40.5], size: [5, 5], h: 4, side: 'bottom', label: '2R2' },
     { id: 'IC11', kind: 'soic', name: 'LTC3621 buck regulator IC11: 1.8 V for the FPGA\'s auxiliary circuits', short: '1V8', at: [64.0, 24.0], size: [3, 3], n: 4, pitch: .65, h: 1, side: 'bottom', label: 'LTGDH' },
     { id: 'L3', kind: 'inductor', name: '3.3 µH inductor L3 (1.8 V)', short: 'L3', at: [71.5, 23.0], size: [4, 4], h: 1.8, side: 'bottom', label: '3R3' },
-    // programming and configuration
     { id: 'LD17', kind: 'led', name: 'RX LED LD17 (the computer sends on the UART)', short: 'RX', at: [38.0, 68.52], h: .35, led: { color: '#f2b12e', serial: 'rx', via: ['IC1'] } },
     { id: 'LD18', kind: 'led', name: 'TX LED LD18 (the board sends on the UART)', short: 'TX', at: [42.0, 68.52], h: .35, led: { color: '#f2b12e', serial: 'tx', via: ['IC1'] } },
     { id: 'JP1', kind: 'basys3-jumper', name: 'Mode jumper JP1 (shunt on QSPI: load the design from flash)', short: 'MODE', at: [101.5, 64.94], rot: 90, mirror: true, pins: ['GND', 'MODE2', '3V3', 'MODE1'], shunt: [1, 2] },
@@ -266,7 +256,6 @@ B.board({
     { id: 'LD16', kind: 'led', name: 'BUSY LED LD16 (the USB-host chip is busy)', short: 'BUSY', at: [79.7, 67.52], h: .35, led: { color: '#f2b12e', via: ['IC2'] } },
     { id: 'IC8', kind: 'soic', name: 'Quad-SPI flash IC8 (holds the design the FPGA loads at power-up)', short: 'FLASH', at: [90.67, 30.65], size: [10.3, 7.5], n: 8, pitch: 1.27, h: 2.5, side: 'bottom', label: 'MXIC|MX25L3233F' },
     { id: 'IC9', kind: 'qfn', name: '100 MHz MEMS oscillator IC9 (the clock on pin W5; silicon, no quartz)', short: 'CLOCK', at: [50.7, 26.6], size: [3.2, 2.5], n: 2, h: .85, side: 'bottom', label: '100M' },
-    // connectors on the top edge and the Pmod ports on the sides
     { id: 'J1', kind: 'basys3-vga', name: 'VGA socket J1 (4 bits per colour)', short: 'VGA', at: [61.0, 68.8], rot: 270 },
     { id: 'J2', kind: 'basys3-usba', name: 'USB-A host socket J2 (one keyboard or mouse, or a FAT32 stick with a bitstream)', short: 'USB-A', at: [90.0, 64.22], rot: 270 },
     { id: 'JA', kind: 'basys3-pmod', name: 'Pmod port JA (8 FPGA pins, each through 200 Ω)', short: 'JA', at: [4.12, 52.0], pins: pmodPins('JA'), labels: PMOD_LABELS },

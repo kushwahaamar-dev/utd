@@ -137,7 +137,6 @@ const modes = {
     serial: (k, st) => (k % 2 === 0 ? `I2C device found at address 0x${P9.addrOf(st).toString(16)} !` : 'I2C device found at address 0x70 !') },
 };
 
-/* ---------- the model ---------- */
 const stepOn = (st, id) => { const steps = B.matSetup().steps, i = steps.findIndex(s => s.id === id); return i >= 0 && st.matStep >= i; };
 const OFF16 = () => Array(16).fill(0);
 const coldSda = st => (st.faults || []).includes('cold:JP3.3') && Math.floor(st.t * 3.3) % 3 === 0;

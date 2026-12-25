@@ -33,8 +33,6 @@ const INPUTS = [...N10.map(n => 'SW' + n), 'KEY0', 'KEY1'];
 // the keys read 0 while pressed (pulled up, buffered by a Schmitt trigger); switches read 1 when up
 const ACTIVE_LOW = { KEY0: true, KEY1: true };
 
-/* ---------- the parts the library lacks ---------- */
-
 // Two 7-segment digits in one grey block (the photo shows three such blocks for HEX5..HEX0); `digits` lists them
 // left to right. Each segment lights from its net DIG<d>_<seg>, 0..1.
 const SEG_PATH = { a: [[-2.2, 4.9], [2.2, 4.9]], b: [[2.75, 4.5], [2.75, .45]], c: [[2.75, -.45], [2.75, -4.5]], d: [[-2.2, -4.9], [2.2, -4.9]],
@@ -103,8 +101,6 @@ B.kind('de10-vga', { group: 'tall', size: () => [23, 31], h: 12.5,
   },
 });
 
-/* ---------- what the switches and keys say ---------- */
-
 const noise = t => { const k = Math.floor(t * 6), x = Math.sin(k * 12.9898 + 7.3) * 43758.5453; return x - Math.floor(x) < .5 ? 1 : 0; };
 // the level the FPGA pin sees: a switch up or a key released reads 1; a cold switch joint floats
 const level = (st, id) => st.faults.includes('cold:' + id) ? noise(st.t) : (st.ctl[id] ? 1 : 0) ^ (ACTIVE_LOW[id] ? 1 : 0);
@@ -122,8 +118,6 @@ const syncFromHost = st => {
   }
 };
 
-/* ---------- the built-in designs ---------- */
-
 // In flash from the factory (Terasic's "Default" design): the displays show a sequence of characters and the red LEDs
 // blink; KEY0 lights every LED and every segment; with SW0 up the LEDs become a spirit level from the accelerometer
 // (flat on the bench: the middle two). Terasic does not list the characters; here the hex digits walk across.
@@ -138,7 +132,6 @@ const demo = (st, t) => {
 };
 const switches = st => N10.reduce((v, i) => v | (level(st, 'SW' + i) << i), 0);
 
-/* ---------- copper for the see-through flow ---------- */
 const USB_RUN = [[11.3, 57.0], [13.0, 62.0], [13.0, 65.0], [14.5, 67.0]];
 const V5_RUN = [[14.5, 67.0], [14.5, 48.0], [6.5, 46.0], [6.5, 31.0], [21.0, 30.5], [29.0, 30.5]];
 const V3_RUN = [[29.0, 26.0], [33.0, 31.0], [39.0, 33.0], [44.0, 36.0]];
@@ -169,7 +162,6 @@ B.board({
   ],
   traces: [USB_RUN, V5_RUN, V3_RUN, LED0_RUN, SW0_RUN, KEY0_RUN, HEX0_RUN],
   parts: [
-    // the FPGA and its memory, clock and programmer
     { id: 'U5', kind: 'bga', name: 'MAX 10 FPGA 10M50DAF484C7G (your design becomes its wiring; it keeps it in its own flash)', short: 'FPGA', at: [50.8, 43.2], size: [23, 23], h: 2,
       label: 'MAX 10|10M50DAF484C7G' },
     { id: 'U4', kind: 'soic', name: '64 MB SDRAM (32M x 16)', short: 'SDRAM', at: [18.5, 38.4], size: [22.2, 10.2], n: 27, pitch: .8, h: 1.2, label: 'ISSI|IS42S16320D' },
@@ -185,7 +177,6 @@ B.board({
     { id: 'U8', kind: 'soic', name: 'MCP6244 quad op-amp U8 (halves A0-A5 for the ADC)', short: 'OP-AMP', at: [60.5, 26.0], size: [8.65, 3.9], n: 7, pitch: 1.27, h: 1.5, label: 'MCP6244' },
     { id: 'U9', kind: 'soic', name: 'MCP6244 quad op-amp U9', short: 'OP-AMP', at: [70.5, 26.0], size: [8.65, 3.9], n: 7, pitch: 1.27, h: 1.5, label: 'MCP6244' },
     { id: 'U12', kind: 'sot23', name: 'REF3125 2.5 V reference for the ADC', short: 'VREF', at: [66.0, 31.0] },
-    // the student's I/O
     { id: 'HEX54', kind: 'de10-hex', name: '7-segment displays HEX5 and HEX4 (common anode, a segment lights on 0)', short: 'HEX5-4', at: [8.03, 7.5], digits: [5, 4] },
     { id: 'HEX32', kind: 'de10-hex', name: '7-segment displays HEX3 and HEX2', short: 'HEX3-2', at: [24.1, 7.5], digits: [3, 2] },
     { id: 'HEX10', kind: 'de10-hex', name: '7-segment displays HEX1 and HEX0', short: 'HEX1-0', at: [40.17, 7.5], digits: [1, 0] },
@@ -214,13 +205,11 @@ B.board({
     { id: 'D4', kind: 'led', name: 'POWER GOOD LED D4 (every rail is up)', short: 'POWER', at: [4.0, 42.7], h: .6, led: { color: '#4cc65a', rail: '3V3', via: ['U6', 'L5'] } },
     { id: 'TP1', kind: 'hole', name: 'Test point TP1', short: 'TP1', at: [74.8, 20.6], d: 1, label: 'TP1', fixed: true },
     { id: 'TP2', kind: 'hole', name: 'Test point TP2', short: 'TP2', at: [78.0, 20.6], d: 1, label: 'TP2', fixed: true },
-    // programming
     { id: 'D1', kind: 'led', name: 'LOAD LED D1 (the USB-Blaster is working)', short: 'LOAD', at: [11.9, 74.5], h: .6, led: { color: '#4cc65a', rail: 'USB5', via: ['U2', 'U10'] } },
     // no design drives this net, so the inverted LED is lit for as long as the FPGA holds a design and runs it
     { id: 'D2', kind: 'led', name: 'CONF LED D2 (the FPGA has loaded its design)', short: 'CONF', at: [17.8, 74.5], h: .6, led: { color: '#4cc65a', net: 'NOT_CONFIGURED', invert: true, via: ['U5'] } },
     { id: 'J1', kind: 'pads', name: 'JTAG header J1 (2.5 V; not fitted, the USB-Blaster does the job)', short: 'J1', at: [6.4, 69.9], rows: 2, fixed: true,
       pins: ['TCK', 'GND', 'TDO', '2V5', 'TMS', '', '', '', 'TDI', 'GND'] },
-    // connectors
     { id: 'VGA', kind: 'de10-vga', name: 'VGA socket (4 bits per colour)', short: 'VGA', at: [94.5, 60.7], rot: 180 },
     // JP1's pin 1 end is not known: pin 1 is drawn at the left, odd pins in the row nearer the edge
     { id: 'JP1', kind: 'de10-box', name: '2 x 20 GPIO header JP1 (36 FPGA pins, 5 V, 3.3 V, GND)', short: 'GPIO', at: [47.05, 76.3], rows: 2,
