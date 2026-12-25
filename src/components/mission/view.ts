@@ -153,6 +153,14 @@ export type MissionResult = {
 
 const LAB_KINDS = ["drone", "board", "robotics"] as const;
 
+function hostOf(url: string): string | undefined {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "") || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function readBom(raw: unknown): BomLine[] {
   return list(raw).flatMap((entry): BomLine[] => {
     if (!isRec(entry)) return [];
@@ -160,8 +168,9 @@ function readBom(raw: unknown): BomLine[] {
     if (!part) return [];
     const price = num(entry.unit_usd) ?? num(entry.price) ?? num(Number(entry.price));
     const source = str(entry.url) ?? str(entry.link) ?? str(entry.source) ?? str(entry.store) ?? str(entry.seller);
-    const url = source && /^https?:\/\//.test(source) ? source : undefined;
-    const store = url ? new URL(url).hostname.replace(/^www\./, "") : source;
+    const host = source && /^https?:\/\//.test(source) ? hostOf(source) : undefined;
+    const url = host ? source : undefined;
+    const store = host ?? source;
     return [{ part, store, price, qty: Math.max(1, Math.round(num(entry.qty) ?? 1)), url }];
   });
 }

@@ -9,7 +9,7 @@ export type ButtonSize = "sm" | "md" | "lg";
 // Disabled looks the same in every variant, so a disabled primary stops reading as the next thing to press.
 const base =
   "inline-flex max-w-full select-none items-center justify-center gap-2 text-center rounded-full border font-body font-medium leading-tight no-underline transition-[background-color,border-color,color,filter] duration-150 " +
-  "disabled:cursor-not-allowed disabled:border-rule disabled:bg-sunken disabled:text-muted" +
+  "disabled:cursor-not-allowed disabled:border-rule disabled:bg-sunken disabled:text-muted " +
   "aria-disabled:cursor-not-allowed aria-disabled:border-rule aria-disabled:bg-sunken aria-disabled:text-muted";
 
 const variants: Record<ButtonVariant, string> = {
