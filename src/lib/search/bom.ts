@@ -45,8 +45,6 @@ export function offerParts(lines: readonly BomLine[]): OfferPartInput[] {
   }));
 }
 
-/* ---------- drones ---------- */
-
 /** Fixed parts of every craft (ids as in its design catalogue) and the query that finds each. */
 const DRONE_PARTS: Record<DroneId, Record<string, string>> = {
   quad5: {
@@ -279,9 +277,6 @@ export function droneBom(id: DroneId, design: DroneDesign, pick: DesignPick): Bo
   }
   return lines;
 }
-
-
-/* ---------- robotics and boards ---------- */
 
 /** Modules, parts and kit items that have a label in search.json ("part.<id>") and a query. */
 const PART_QUERIES = {

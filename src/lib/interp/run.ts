@@ -141,8 +141,6 @@ class RunImpl implements Run {
     return s;
   }
 
-  // Lifecycle -------------------------------------------------------------------
-
   private boot(keepRtc: boolean): void {
     const prev = this.arduino;
     const before = this.world as World | undefined;
@@ -223,8 +221,6 @@ class RunImpl implements Run {
     if (wasRunning) this.start();
     else this.emitPins(true);
   }
-
-  // Stepping ----------------------------------------------------------------------
 
   step(ms: number): void {
     if (this.state === 'sleeping' && this.world.now >= this.waitUntil) {
@@ -317,8 +313,6 @@ class RunImpl implements Run {
     this.emit('pins', w.snapshot());
   }
 
-  // Inputs -----------------------------------------------------------------------------
-
   private pinNo(pin: number | string): number {
     const n = resolvePin(this.profile, pin);
     if (n === undefined) throw new Error(`unknown pin ${pin} on ${this.profile.name}`);
@@ -407,8 +401,6 @@ class RunImpl implements Run {
   snapshot(): Snapshot {
     return this.world.snapshot();
   }
-
-  // Events ---------------------------------------------------------------------------
 
   on<K extends keyof RunEvents>(event: K, fn: (payload: RunEvents[K]) => void): () => void {
     let set = this.listeners.get(event);

@@ -13,7 +13,6 @@ export function scoreQuiz(quiz: Quiz, answers: Readonly<Record<string, number>>)
   return { score, total: quiz.questions.length };
 }
 
-/** The quiz that follows a step, if any. */
 export function quizAfter(quizzes: readonly Quiz[], stepId: string): Quiz | undefined {
   return quizzes.find((quiz) => quiz.afterStep === stepId);
 }

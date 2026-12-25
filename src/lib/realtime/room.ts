@@ -375,8 +375,6 @@ export class RoomClient {
     }
   }
 
-  // ---------------------------------------------------------------------------
-
   /** Fire and forget: the call's failure ends the room, or says why an edit was refused. */
   private run(call: Promise<unknown>) {
     call.catch((error) => {
