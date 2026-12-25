@@ -49,7 +49,7 @@ export type TransportHandlers = {
 /** Errors after which Chromium hands out a fresh `port.readable` (WICG spec, "read" steps). */
 const RECOVERABLE_READ_ERRORS = new Set(["BufferOverrunError", "BreakError", "FramingError", "ParityError"]);
 
-function errorName(error: unknown): string {
+export function errorName(error: unknown): string {
   return typeof error === "object" && error !== null && "name" in error ? String((error as { name: unknown }).name) : "";
 }
 

@@ -3,17 +3,8 @@
 // power tree, programs and lesson circuits; the ids here (part ids, nets, circuit keys, fault ids) match it.
 // Part ids work by function and are the same on both boards (U3 is the RP1 on the Pi 5 and the VL805 on the Pi 4), so
 // a part's text names both where they differ. Text fields are keys into src/i18n/content/<lang>/boards/pi4-pi5.json.
-import type { BoardContent, BoardPower, Check, Lesson, Mcu, OnboardLed, PinCap, PinRow, Quiz } from '@/content/schema';
-
-/** A lesson's three-question quiz; `answers` are the right option (0-2) of q1, q2, q3. */
-const quiz = (lesson: string, answers: [number, number, number]): Quiz => ({
-  id: `${lesson}-quiz`,
-  afterStep: null,
-  questions: answers.map((answer, i) => {
-    const key = `lessons.${lesson}.quiz.q${i + 1}`;
-    return { id: `q${i + 1}`, q: `${key}.q`, options: [`${key}.options.1`, `${key}.options.2`, `${key}.options.3`], answer, why: `${key}.why` };
-  }),
-});
+import type { BoardContent, BoardPower, Check, Lesson, Mcu, OnboardLed, PinCap, PinRow } from '@/content/schema';
+import { lessonText, quiz } from './_helpers';
 
 // The 40-pin header J8 in physical order (docs/facts/pi4-pi5.md §4): odd pins on the inner row, pin 1 is 3V3.
 // Every GPIO is 3.3 V and not 5 V tolerant; gpiozero can run software PWM and edge callbacks on any of them.
@@ -201,13 +192,6 @@ if __name__ == '__main__':
     main()
 `;
 
-const lessonText = (id: string, steps: number, hints: number, specs: number, features: string[]) => ({
-  title: `lessons.${id}.title`, lede: `lessons.${id}.lede`,
-  steps: Array.from({ length: steps }, (_, i) => `lessons.${id}.steps.${i + 1}`),
-  hints: Array.from({ length: hints }, (_, i) => `lessons.${id}.hints.${i + 1}`),
-  specs: Array.from({ length: specs }, (_, i) => ({ label: `lessons.${id}.specs.${i + 1}.label`, value: `lessons.${id}.specs.${i + 1}.value` })),
-  features: features.map((icon, i) => ({ icon, text: `lessons.${id}.features.${i + 1}` })),
-});
 const chk = (id: string, n: number) => `lessons.${id}.checks.${n}`;
 const pins = (id: string, list: [string, Lesson['pins'][number]['color']][]): Lesson['pins'] =>
   list.map(([pin, color]) => ({ pin, to: `lessons.${id}.pins.${pin}.to`, role: `lessons.${id}.pins.${pin}.role`, color }));

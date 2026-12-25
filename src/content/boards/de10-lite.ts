@@ -2,7 +2,8 @@
 // qsf, cross-checked with the user manual; circuits from the Rev B1 schematic). Figure: figures/boards/de10-lite.js;
 // part ids, nets, fault ids and the circuit key match it exactly. Lessons are Verilog with the qsf port names: `code.ports`
 // is the pin assignment, each top-level port bit landing on the board net the figure draws.
-import type { BoardContent, Check, FigurePart, Lesson, OnboardControl, OnboardLed, PinRow, Quiz, WorldInput } from '@/content/schema';
+import type { BoardContent, Check, FigurePart, Lesson, OnboardControl, OnboardLed, PinRow, WorldInput } from '@/content/schema';
+import { chk, fail, lessonText, pinRole, quiz, slide } from './_helpers';
 
 const IO = 3.3;
 const N10 = Array.from({ length: 10 }, (_, i) => i);
@@ -128,33 +129,10 @@ const parts: FigurePart[] = [
   part('JP8', 'A0-A5', 'header'),
 ];
 
-/* ---------- lessons ---------- */
-
 const SW_NETS = N10.map((n) => `SW${n}`);
 const LEDR_NETS = N10.map((n) => `LEDR${n}`);
 const KEY_NETS = ['KEY0', 'KEY1'];
 
-const lessonText = (id: string, steps: number, hints: number, specs: number, features: string[]) => ({
-  title: `lessons.${id}.title`, lede: `lessons.${id}.lede`,
-  steps: Array.from({ length: steps }, (_, i) => `lessons.${id}.steps.${i + 1}`),
-  hints: Array.from({ length: hints }, (_, i) => `lessons.${id}.hints.${i + 1}`),
-  specs: Array.from({ length: specs }, (_, i) => ({ label: `lessons.${id}.specs.${i + 1}.label`, value: `lessons.${id}.specs.${i + 1}.value` })),
-  features: features.map((icon, i) => ({ icon, text: `lessons.${id}.features.${i + 1}` })),
-});
-const chk = (id: string, n: number) => `lessons.${id}.checks.${n}`;
-const quiz = (lesson: string, answers: [number, number, number]): Quiz => ({
-  id: `${lesson}-quiz`, afterStep: null,
-  questions: answers.map((answer, i) => {
-    const key = `lessons.${lesson}.quiz.q${i + 1}`;
-    return { id: `q${i + 1}`, q: `${key}.q`, options: [`${key}.options.1`, `${key}.options.2`, `${key}.options.3`], answer, why: `${key}.why` };
-  }),
-});
-const pinRole = (lesson: string, pin: string, color: Lesson['pins'][number]['color']) => ({ pin, to: `lessons.${lesson}.pins.${pin}.to`, role: `lessons.${lesson}.pins.${pin}.role`, color });
-
-const slide = (lesson: string, n: number): WorldInput => ({
-  id: `sw${n}`, quantity: 'switch', device: { kind: 'switch' }, pins: [`SW${n}`], part: `SW${n}`,
-  min: 0, max: 1, step: 1, default: 0, gesture: 'slide', label: `lessons.${lesson}.world.sw${n}`,
-});
 // The keys are pulled up and debounced by a Schmitt-trigger buffer on the board: 1 at rest, a clean 0 while pressed.
 const key = (lesson: string, n: number): WorldInput => ({
   id: `key${n}`, quantity: 'button', device: { kind: 'button', pull: 'external-up', bounceMs: 0 }, pins: [`KEY${n}`], part: `KEY${n}`,
@@ -477,11 +455,6 @@ const lessons: Lesson[] = [
     quiz: quiz('hex', [0, 1, 2]),
   },
 ];
-
-const fail = (id: string, kind: BoardContent['failures'][number]['kind'], trigger: BoardContent['failures'][number]['trigger'], state: Record<string, unknown>, effect: BoardContent['failures'][number]['effect']) => ({
-  id, kind, trigger, figure: { type: 'set' as const, state }, effect,
-  title: `failures.${id}.title`, symptom: `failures.${id}.symptom`, explanation: `failures.${id}.explanation`, fix: `failures.${id}.fix`,
-});
 
 const de10Lite: BoardContent = {
   lab: 'board',

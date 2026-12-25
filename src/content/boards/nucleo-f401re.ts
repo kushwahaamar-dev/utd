@@ -2,7 +2,8 @@
 // ST's MB1136 Altium board file and C-04 BOM; pins and limits from UM1724 and DS10086; STM32duino names from its
 // NUCLEO_F401RE variant). Figure: figures/boards/nucleo-f401re.js; part ids, nets, circuit keys (= lesson ids) and
 // fault ids here match that file exactly. Sketches are STM32duino Arduino C++, Serial over the ST-LINK at 115200.
-import type { BoardContent, PartRole, PinCap, PinRow, Quiz } from '@/content/schema';
+import type { BoardContent, PartRole, PinCap, PinRow } from '@/content/schema';
+import { quiz } from './_helpers';
 
 const IO = 3.3;
 
@@ -159,16 +160,6 @@ const cn4: PinRow[] = [
   { header: 'CN4', pin: '6', label: 'SWO', functions: ['trace in'], caps: ['swd'], volts: IO, net: 'SWO', note: 'pins.cn4' },
 ];
 
-const quiz = (lesson: string, answers: [number, number, number]): Quiz => ({
-  id: `${lesson}-quiz`,
-  afterStep: null,
-  questions: answers.map((answer, i) => {
-    const key = `lessons.${lesson}.quiz.q${i + 1}`;
-    return { id: `q${i + 1}`, q: `${key}.q`, options: [`${key}.options.1`, `${key}.options.2`, `${key}.options.3`], answer, why: `${key}.why` };
-  }),
-});
-
-/** title/symptom/explanation/fix keys of one failure */
 const failText = (id: string) => ({
   title: `failures.${id}.title`, symptom: `failures.${id}.symptom`, explanation: `failures.${id}.explanation`, fix: `failures.${id}.fix`,
 });

@@ -3,17 +3,8 @@
 // geometry, build groups, power tree and lesson circuits; ids here (part ids, nets, circuit keys, fault ids) match it.
 // Variants share the outline and headers; where a designator means different parts on the two boards (J1, J2, J3,
 // U2, D2, D3) the part text names both.
-import type { BoardContent, Quiz } from '@/content/schema';
-
-/** A lesson's three-question quiz; `answers` are the right option (0-2) of q1, q2, q3. */
-const quiz = (lesson: string, answers: [number, number, number]): Quiz => ({
-  id: `${lesson}-quiz`,
-  afterStep: null,
-  questions: answers.map((answer, i) => {
-    const key = `lessons.${lesson}.quiz.q${i + 1}`;
-    return { id: `q${i + 1}`, q: `${key}.q`, options: [`${key}.options.1`, `${key}.options.2`, `${key}.options.3`], answer, why: `${key}.why` };
-  }),
-});
+import type { BoardContent } from '@/content/schema';
+import { quiz } from './_helpers';
 
 const board = {
   lab: 'board',

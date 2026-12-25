@@ -4,7 +4,7 @@
 
 import { track } from "@/lib/telemetry";
 import { FirmataBoard, HwError, type HwErrorCode } from "./board";
-import { getSerial, type SerialLike, type SerialPortLike } from "./serial";
+import { errorName, getSerial, type SerialLike, type SerialPortLike } from "./serial";
 import { TwinBridge, type SimFrame, type TwinOptions, type TwinSim } from "./twin";
 import { BOARD_VENDOR_IDS, identifyUsb } from "./usb";
 
@@ -21,10 +21,6 @@ export type SessionSnapshot = {
 };
 
 const IDLE_FRAME: SimFrame = Object.freeze({ boardId: null, running: false, pins: Object.freeze({}), inputs: Object.freeze([]), inputsReady: true });
-
-function errorName(error: unknown): string {
-  return typeof error === "object" && error !== null && "name" in error ? String((error as { name: unknown }).name) : "";
-}
 
 export class TwinSession {
   private snap: SessionSnapshot = { phase: "idle", error: null, known: [], board: null, bridge: null, options: { drive: true, sense: true } };
